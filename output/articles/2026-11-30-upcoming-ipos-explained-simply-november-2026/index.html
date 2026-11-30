@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0B2545; --green:#16A34A; --red:#DC2626; --grey:#6B7280; --bg:#F8FAFC; --card:#FFFFFF; --grid:#E5E7EB; --accent:#1D4ED8; }
+* { box-sizing:border-box; }
+body { font-family:'Inter',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--navy); margin:0; padding:0; line-height:1.65; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:760px; margin:0 auto; padding:40px 22px 80px; }
+header.site { display:flex; justify-content:space-between; align-items:center; padding:16px 22px; border-bottom:1px solid var(--grid); background:#fff; }
+header.site a.brand { color:var(--navy); font-weight:800; text-decoration:none; font-size:18px; }
+header.site .meta { color:var(--grey); font-size:13px; }
+nav.tabs { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--grid); overflow-x:auto; -webkit-overflow-scrolling:touch; white-space:nowrap; }
+nav.tabs .inner { display:inline-flex; gap:4px; padding:0 14px; }
+nav.tabs a { display:inline-block; padding:13px 14px; color:var(--grey); text-decoration:none; font-size:14px; font-weight:600; border-bottom:2px solid transparent; }
+nav.tabs a:hover { color:var(--navy); }
+nav.tabs a.active { color:var(--accent); border-bottom-color:var(--accent); }
+h1.page { font-size:30px; font-weight:800; letter-spacing:-0.02em; margin:0 0 6px; }
+.blurb { color:var(--grey); font-size:15px; margin:0 0 24px; }
+article h1 { font-size:34px; line-height:1.2; margin:0 0 8px; font-weight:800; letter-spacing:-0.02em; }
+article .byline { color:var(--grey); font-size:14px; margin-bottom:30px; }
+article h2 { font-size:24px; margin:38px 0 14px; font-weight:700; letter-spacing:-0.01em; }
+article h3 { font-size:18px; margin:24px 0 10px; font-weight:700; color:#1E293B; }
+article p { margin:10px 0; font-size:17px; }
+article ul, article ol { padding-left:24px; }
+article li { margin:6px 0; font-size:17px; }
+article strong { font-weight:600; }
+article a { color:var(--accent); text-decoration:none; border-bottom:1px solid #BFDBFE; }
+article a:hover { background:#EFF6FF; }
+article blockquote { border-left:3px solid var(--grid); margin:14px 0; padding:6px 14px; color:var(--grey); }
+article code { background:#F1F5F9; padding:2px 6px; border-radius:4px; font-size:15px; }
+article pre { background:#0B2545; color:#E2E8F0; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:14px; }
+article pre code { background:none; padding:0; color:inherit; }
+article hr { border:none; border-top:1px solid var(--grid); margin:28px 0; }
+article table { border-collapse:collapse; width:100%; margin:18px 0; font-size:15px; }
+article th, article td { border:1px solid var(--grid); padding:8px 10px; text-align:left; }
+article th { background:#F1F5F9; }
+article figure.hero { margin:0 0 28px; border-radius:14px; overflow:hidden; aspect-ratio:16/9; background:#E2E8F0; }
+article figure.hero img { width:100%; height:100%; object-fit:cover; display:block; }
+.tldr { background:#FFFBEB; border-left:3px solid #F59E0B; padding:16px 18px; border-radius:6px; margin:24px 0; }
+.tldr p:first-child { font-weight:700; margin-top:0; color:#92400E; }
+.list-item { padding:18px 0; border-bottom:1px solid var(--grid); }
+.list-item .thumb { display:block; width:100%; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#E2E8F0; margin-bottom:10px; }
+.list-item .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.list-item h3 { margin:0 0 6px; font-size:20px; }
+.list-item h3 a { color:var(--navy); border:none; text-decoration:none; }
+.list-item .meta { color:var(--grey); font-size:13px; }
+.list-item .meta .cat { color:var(--accent); font-weight:600; }
+.empty { color:var(--grey); font-size:15px; padding:30px 0; }
+ .stories-note { background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; padding:14px 16px; border-radius:10px; font-size:14px; margin:0 0 22px; }
+/* ---- IPO Watch page ---- */
+.disclaimer { background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; padding:12px 16px; border-radius:8px; font-size:14px; margin:0 0 22px; }
+.ipo-intro { color:var(--grey); font-size:16px; margin:0 0 22px; }
+.section-lead { color:var(--grey); font-size:15px; margin:2px 0 14px; }
+.ipo-sec { font-size:22px; font-weight:700; margin:34px 0 4px; letter-spacing:-0.01em; }
+.tbl-scroll { overflow-x:auto; margin:12px 0 6px; border:1px solid var(--grid); border-radius:10px; }
+table.ipo { width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+table.ipo th, table.ipo td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--grid); white-space:nowrap; }
+table.ipo th { background:#F1F5F9; color:#334155; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; }
+table.ipo td.company { white-space:normal; font-weight:600; color:var(--navy); }
+table.ipo tr:last-child td { border-bottom:none; }
+table.ipo .num { text-align:right; font-variant-numeric:tabular-nums; }
+.pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pill.up { background:#DCFCE7; color:#166534; }
+.pill.down { background:#FEE2E2; color:#991B1B; }
+.pill.flat { background:#F1F5F9; color:#475569; }
+.pill.tag { background:#FEF3C7; color:#92400E; }
+.read-more { display:inline-block; margin:8px 0 8px; font-size:14px; font-weight:600; color:var(--accent); text-decoration:none; }
+.sector-wrap { max-width:1120px; }
+.sector-hero { background:linear-gradient(135deg,#0B2545 0%,#123D68 62%,#1D4ED8 100%); color:#fff; border-radius:18px; padding:34px 34px 30px; margin-bottom:22px; box-shadow:0 16px 34px rgba(11,37,69,.14); }
+.sector-hero .eyebrow { color:#BFDBFE; text-transform:uppercase; letter-spacing:.12em; font-size:11px; font-weight:800; margin:0 0 10px; }
+.sector-hero h1 { font-size:38px; line-height:1.1; letter-spacing:-.03em; margin:0 0 12px; }
+.sector-hero p { max-width:760px; margin:0; font-size:17px; color:#E0F2FE; }
+.sector-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.sector-meta span { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); border-radius:999px; padding:6px 10px; font-size:12px; color:#DBEAFE; }
+.research-note { border:1px solid #BFDBFE; background:#EFF6FF; color:#1E3A8A; border-radius:10px; padding:14px 16px; font-size:14px; margin:0 0 20px; }
+.sector-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+.sector-toolbar label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.sector-search { flex:1 1 240px; min-width:200px; padding:11px 13px; border:1px solid var(--grid); border-radius:9px; font:inherit; color:var(--navy); background:#fff; }
+.sector-filter { border:1px solid var(--grid); background:#fff; color:#475569; border-radius:999px; padding:8px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.sector-filter.active, .sector-filter:hover { background:#DBEAFE; border-color:#93C5FD; color:#1D4ED8; }
+.sector-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sector-card { background:#fff; border:1px solid var(--grid); border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,.035); }
+.sector-card[hidden] { display:none; }
+.sector-card summary { list-style:none; cursor:pointer; padding:20px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.sector-card summary::-webkit-details-marker { display:none; }
+.sector-card summary > div { display:flex; gap:12px; min-width:0; }
+.sector-index { display:grid; place-items:center; flex:0 0 34px; height:34px; border-radius:10px; background:#EFF6FF; color:#1D4ED8; font-size:12px; font-weight:800; }
+.sector-card h2 { margin:0; font-size:20px; line-height:1.2; letter-spacing:-.02em; }
+.sector-card summary p { margin:5px 0 0; color:var(--grey); font-size:13px; line-height:1.45; }
+.sector-view { color:#64748B; font-size:12px; font-weight:700; white-space:nowrap; padding-top:4px; }
+.sector-card[open] .sector-view::after { content:' ↑'; }
+.sector-card:not([open]) .sector-view::after { content:' ↓'; }
+.subsector-list { border-top:1px solid var(--grid); padding:0 16px 16px; }
+.subsector-card { padding:18px 4px 20px; border-bottom:1px solid var(--grid); }
+.subsector-card:last-child { border-bottom:0; padding-bottom:4px; }
+.subsector-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.subsector-head h3 { margin:0; font-size:17px; color:var(--navy); }
+.signal { border-radius:999px; padding:4px 8px; font-size:11px; font-weight:800; white-space:nowrap; }
+.signal.constructive { background:#DCFCE7; color:#166534; }
+.signal.watch { background:#FEF3C7; color:#92400E; }
+.signal.defensive { background:#E0E7FF; color:#3730A3; }
+.subsector-analysis { margin:9px 0 14px; font-size:14px; color:#334155; line-height:1.55; }
+.impact-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.impact-box { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:9px; padding:11px 12px; }
+.impact-box .label, .swot-box .label, .policy-strip .label { display:block; color:#64748B; text-transform:uppercase; letter-spacing:.08em; font-size:10px; font-weight:800; margin-bottom:4px; }
+.impact-box p { margin:0; font-size:13px; line-height:1.5; color:#334155; }
+.news-list { margin:0; padding-left:18px; }
+.news-list li { margin:4px 0; font-size:13px; line-height:1.4; color:#334155; }
+.news-list a, .policy-strip a { color:#1D4ED8; border-bottom:1px solid #BFDBFE; }
+.swot-title { margin:16px 0 8px; color:#64748B; text-transform:uppercase; letter-spacing:.08em; font-size:10px; font-weight:800; }
+.swot-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.swot-box { border-radius:8px; padding:9px 10px; background:#fff; border:1px solid #E2E8F0; }
+.swot-box p { margin:0; font-size:12px; line-height:1.4; color:#334155; }
+.swot-box.s { border-left:3px solid #16A34A; }.swot-box.w { border-left:3px solid #F59E0B; }.swot-box.o { border-left:3px solid #2563EB; }.swot-box.t { border-left:3px solid #DC2626; }
+.policy-strip { margin-top:12px; border-radius:9px; padding:10px 12px; background:#F5F3FF; border:1px solid #DDD6FE; }
+.policy-strip p { margin:0; font-size:13px; line-height:1.5; color:#4338CA; }
+.sector-bottom { margin-top:22px; background:#fff; border:1px solid var(--grid); border-radius:12px; padding:18px 20px; color:#475569; font-size:13px; }
+.sector-bottom strong { color:var(--navy); }
+@media (max-width: 820px) { .sector-grid { grid-template-columns:1fr; } }
+@media (max-width: 640px) { .sector-hero { padding:26px 22px; }.sector-hero h1 { font-size:30px; }.impact-grid { grid-template-columns:1fr; } }
+footer.site { text-align:center; color:var(--grey); font-size:13px; padding:36px 22px; border-top:1px solid var(--grid); margin-top:48px; }
+@media (max-width: 640px) { .wrap { padding:26px 18px 60px; } article h1 { font-size:28px; } article h2 { font-size:21px; } article p, article li { font-size:16px; } h1.page { font-size:25px; } }
+</style>
+<title>Upcoming IPOs, Explained Simply — November 2026</title>
+<meta name="description" content="Foodlink F&amp;B Holdings (India) Limited&#x27;s IPO closes today, November 30, 2026. Airpro Technology India Limited&#x27;s IPO is currently open for bidding.">
+<meta name="keywords" content="shares, company, limited, announced, investors, mainboard, december, bidding">
+<meta name="author" content="MyFinancial">
+<link rel="canonical" href="https://myfinancialria.github.io/myfinancial-content/articles/2026-11-30-upcoming-ipos-explained-simply-november-2026/">
+<meta property="og:title" content="Upcoming IPOs, Explained Simply — November 2026">
+<meta property="og:description" content="Foodlink F&amp;B Holdings (India) Limited&#x27;s IPO closes today, November 30, 2026. Airpro Technology India Limited&#x27;s IPO is currently open for bidding.">
+<meta property="og:url" content="https://myfinancialria.github.io/myfinancial-content/articles/2026-11-30-upcoming-ipos-explained-simply-november-2026/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Upcoming IPOs, Explained Simply \u2014 November 2026", "description": "Foodlink F&B Holdings (India) Limited's IPO closes today, November 30, 2026. Airpro Technology India Limited's IPO is currently open for bidding.", "author": {"@type": "Organization", "name": "myfinancial", "url": "https://myfinancial.in"}, "publisher": {"@type": "Organization", "name": "myfinancial", "url": "https://myfinancial.in"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://myfinancialria.github.io/myfinancial-content/articles/2026-11-30-upcoming-ipos-explained-simply-november-2026/"}</script>
+</head>
+<body>
+<header class="site"><a class="brand" href="../../">myfinancial.in</a><span class="meta">Personal finance · markets · for 15L+ earners and NRIs</span></header>
+<nav class="tabs"><div class="inner"><a href="../../">Latest</a><a href="../../personal-finance/">Personal Finance</a><a href="../../stories/">Stories</a><a href="../../macro/">Macro &amp; Markets</a><a href="../../results/">Result Analysis</a><a href="../../ipo/" class="active">IPO Watch</a><a href="../../pre-market/">Pre-Market</a><a href="../../market-wrap/">Market Wrap</a><a href="../../explained/">Explained</a><a href="../../fno-pulse/">F&amp;O Pulse</a><a href="../../mavericks/">Business Mavericks</a><a href="../../market-pulse/">Market Pulse</a><a href="../../sector-analysis/">Sector Analysis</a><a href="../../news/">News</a></div></nav>
+<article class="wrap"><figure class="hero"><img src="hero.jpg" alt="" loading="eager"></figure><div class="byline">IPO Watch · 2026-11-30</div><h1>Upcoming IPOs, Explained Simply — November 2026</h1>
+<div class="tldr"><p>TL;DR</p>
+<ul>
+<li>Foodlink F&amp;B Holdings (India) Limited&#x27;s IPO closes today, November 30, 2026.</li>
+<li>Airpro Technology India Limited&#x27;s IPO is currently open for bidding.</li>
+<li>Matangi Rubber Limited, A J Packaging Limited, Monomark Engineering (India) Limited, and Swara Baby Products Limited have IPOs coming up this week.</li>
+<li>In this column, we&#x27;ll break down what an IPO is, how to understand the key numbers, and the step-by-step process to participate.</li>
+</ul>
+</div>
+<h2>First, what is an IPO — in one minute?</h2>
+<p>
+Imagine your favourite neighbourhood chai shop, &quot;Pappu ki Tapri,&quot; has become so popular that Pappu wants to open branches all over India. To do this, he needs a lot of money. One way to raise this money is to sell small pieces of ownership in his company to the public. This first-time sale of shares to the public is called an <strong>Initial Public Offering (IPO)</strong>.
+</p>
+<p>
+When a company does an IPO, it&#x27;s selling its shares for the very first time in what&#x27;s known as the <strong>primary market</strong>. Once these shares are sold, they then get <strong>listed</strong> on stock exchanges like the NSE or BSE. This means anyone can buy or sell them among themselves in the <strong>secondary market</strong> (the regular stock market) after the IPO process is complete.
+</p>
+<h2>The IPOs on the calendar right now</h2>
+<p>
+Here&#x27;s a look at the companies that are currently open for bidding or are about to launch their IPOs this week.
+</p>
+<h3>Foodlink F&amp;B Holdings (India) Limited (FOODLINK)</h3>
+<p>
+Foodlink F&amp;B Holdings is likely involved in the food and beverage industry, perhaps in catering, restaurants, or related services. Their IPO is a <strong>Mainboard</strong> issue, which means it&#x27;s for larger, more established companies that meet specific listing criteria.
+</p>
+<p>
+The company has set its <strong>price band</strong> (the fixed range within which you can bid for one share) from ₹181 to ₹191. The <strong>lot size</strong> (the minimum number of shares you must bid for) is 78 shares. The <strong>issue size</strong> (the total amount of money the company is offering to the public) is ₹360.76 crores, comprising a fresh issue of ₹192 crores and an offer for sale of up to 88,35,382 equity shares worth ₹168.76 crores. The bidding for this IPO opened on November 26, 2026, and <strong>closes today, November 30, 2026</strong>.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹181 to ₹191</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>₹360.76 crores (Fresh Issue ₹192 Cr + OFS ₹168.76 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-11-26</td></tr>
+<tr><td>Close Date</td><td>2026-11-30</td></tr>
+<tr><td>Segment</td><td>Mainboard</td></tr>
+</tbody></table>
+<h3>Airpro Technology India Limited (AIRPRO)</h3>
+<p>
+Airpro Technology India Limited likely operates in the technology sector, possibly related to air travel, air quality, or other air-related systems. This is an <strong>SME</strong> (Small and Medium Enterprise) segment IPO, which is for smaller companies with different listing and trading requirements compared to Mainboard companies.
+</p>
+<p>
+The company has a fixed <strong>price band</strong> of ₹99 per share. The <strong>lot size</strong> is 800 shares. The <strong>issue size</strong> is 3,600,000 shares, which means the company aims to raise about ₹35.64 crores. The bidding for this IPO opened on November 27, 2026, and will close on December 01, 2026.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹99</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>3,600,000 shares (approx ₹35.64 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-11-27</td></tr>
+<tr><td>Close Date</td><td>2026-12-01</td></tr>
+<tr><td>Segment</td><td>SME</td></tr>
+</tbody></table>
+<h3>Matangi Rubber Limited (MATANGI)</h3>
+<p>
+Matangi Rubber Limited is in the business of rubber products. This will be a <strong>Mainboard</strong> IPO.
+</p>
+<p>
+The <strong>price band</strong> for Matangi Rubber is set from ₹163 to ₹172 per share. The <strong>lot size</strong> is 800 shares. The <strong>issue size</strong> is 5,093,891 shares, aiming to raise about ₹87.62 crores at the upper price band. The IPO will open for bidding on December 01, 2026, and close on December 03, 2026.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹163 to ₹172</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>5,093,891 shares (approx ₹87.62 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-12-01</td></tr>
+<tr><td>Close Date</td><td>2026-12-03</td></tr>
+<tr><td>Segment</td><td>Mainboard</td></tr>
+</tbody></table>
+<h3>A J Packaging Limited (AJPACK)</h3>
+<p>
+A J Packaging Limited is involved in the packaging industry. This will be an <strong>SME</strong> IPO.
+</p>
+<p>
+The <strong>price band</strong> for A J Packaging is from ₹175 to ₹180 per share. The <strong>lot size</strong> is 800 shares. The <strong>issue size</strong> is ₹54.00 crores, comprising a fresh issue of 27,50,000 equity shares and an offer for sale of up to 2,50,000 equity shares. The IPO will open on December 01, 2026, and close on December 03, 2026.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹175 to ₹180</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>₹54.00 crores (Fresh Issue ₹49.50 Cr + OFS ₹4.50 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-12-01</td></tr>
+<tr><td>Close Date</td><td>2026-12-03</td></tr>
+<tr><td>Segment</td><td>SME</td></tr>
+</tbody></table>
+<h3>Monomark Engineering (India) Limited (MONOMARK)</h3>
+<p>
+Monomark Engineering (India) Limited operates in the engineering sector. This will be a <strong>Mainboard</strong> IPO.
+</p>
+<p>
+The <strong>price band</strong> for Monomark Engineering is from ₹60 to ₹65 per share. The <strong>lot size</strong> is 800 shares. The <strong>issue size</strong> is 27,000,000 shares, aiming to raise about ₹175.50 crores at the upper price band. The IPO will open on December 02, 2026, and close on December 04, 2026.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹60 to ₹65</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>27,000,000 shares (approx ₹175.50 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-12-02</td></tr>
+<tr><td>Close Date</td><td>2026-12-04</td></tr>
+<tr><td>Segment</td><td>Mainboard</td></tr>
+</tbody></table>
+<h3>Swara Baby Products Limited (SWARA)</h3>
+<p>
+Swara Baby Products Limited is in the business of baby products. This will be a <strong>Mainboard</strong> IPO.
+</p>
+<p>
+The <strong>price band</strong> for Swara Baby Products is from ₹105 to ₹111 per share. The <strong>lot size</strong> is 800 shares. The <strong>issue size</strong> is 76,203,006 shares, making it a larger offering that aims to raise about ₹845.85 crores at the upper price band. The IPO will open on December 02, 2026, and close on December 04, 2026.
+</p>
+<table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Price Band</td><td>₹105 to ₹111</td></tr>
+<tr><td>Lot Size</td><td>Not yet announced</td></tr>
+<tr><td>Issue Size</td><td>76,203,006 shares (approx ₹845.85 Cr)</td></tr>
+<tr><td>Open Date</td><td>2026-12-02</td></tr>
+<tr><td>Close Date</td><td>2026-12-04</td></tr>
+<tr><td>Segment</td><td>Mainboard</td></tr>
+</tbody></table>
+<h2>How to actually read an IPO (the 6 things on every IPO)</h2>
+<p>
+When you look at an IPO, there are a few key pieces of information that help you understand what&#x27;s on offer:
+</p>
+<ol>
+<li><strong>Price Band:</strong> This is the range within which you can bid for one share. For example, if a price band is ₹100-₹105, you can bid at any price between these two values. If it&#x27;s a fixed price IPO, there will be just one price.</li>
+<li><strong>Lot Size:</strong> This is the minimum number of shares you must apply for. You cannot apply for just one share; you have to apply in multiples of the lot size. For instance, if the lot size is 50 shares, you must bid for 50, 100, 150 shares, and so on. Since the lot size for the current IPOs is not yet announced, the exact minimum investment cannot be calculated yet.</li>
+<li><strong>Minimum Investment:</strong> This is calculated by multiplying the lot size by the lowest price in the price band. For example, if the lot size was 50 shares and the price band was ₹100-₹105, your minimum investment would be 50 shares * ₹100 = ₹5,000. This is the smallest amount a retail investor can apply for.</li>
+<li><strong>Issue Size:</strong> This refers to the total number of shares the company is offering to the public through the IPO. It also tells you the total amount of money the company aims to raise. For example, an issue size of 1 crore shares at ₹100 per share means the company is looking to raise ₹100 crores.</li>
+<li><strong>Fresh Issue vs. Offer-for-Sale (OFS):</strong> Sometimes, a company sells new shares (a <strong>fresh issue</strong>) to raise money for its business operations, like expanding factories or paying off debt. Other times, existing shareholders (like the promoters or early investors) sell some of their shares (an <strong>offer-for-sale</strong>). In an OFS, the money goes to these selling shareholders, not to the company itself.</li>
+<li><strong>RHP/DRHP (Red Herring Prospectus / Draft Red Herring Prospectus):</strong> This is the detailed official document filed with SEBI (Securities and Exchange Board of India). It contains all the crucial information about the company, its business, financials, risks, management, and how the money raised from the IPO will be used. Think of it as the company&#x27;s detailed report card and business plan for potential investors.</li>
+</ol>
+<h2>The IPO process, step by step</h2>
+<p>
+Applying for an IPO involves a few clear steps:
+</p>
+<ol>
+<li><strong>DRHP Filing:</strong> The company first files its Draft Red Herring Prospectus (DRHP) with SEBI. This document contains all the details about the company and its IPO plans.</li>
+<li><strong>Price Band Announcement:</strong> After SEBI&#x27;s approval, the company announces the price band and the dates when the IPO will open and close for bidding.</li>
+<li><strong>Bidding Opens:</strong> During the IPO window, investors can place their bids. There are different categories of investors:</li>
+<p>
+    *   <strong>Retail Individual Investors (RIIs):</strong> Ordinary individuals who apply for shares worth up to ₹2 lakhs.
+    *   <strong>High Net-worth Individuals (HNIs) / Non-Institutional Investors (NIIs):</strong> Individuals or entities applying for shares worth more than ₹2 lakhs.
+    *   <strong>Qualified Institutional Buyers (QIBs):</strong> Large institutional investors like mutual funds, insurance companies, and foreign portfolio investors.
+</p>
+<li><strong>Allotment:</strong> After the bidding closes, if the IPO is <strong>oversubscribed</strong> (meaning more people applied for shares than available), shares are allotted through a lottery system for retail investors. If it&#x27;s <strong>undersubscribed</strong>, all applicants might get shares.</li>
+<li><strong>Listing:</strong> Finally, the shares are listed on the stock exchanges (like NSE and BSE) on a specific date. Once listed, you can buy or sell these shares in the regular stock market.</li>
+</ol>
+<h2>A simple way to think about it</h2>
+<p>
+Think of a popular new bakery that makes amazing cakes. They want to open more branches, but they need money. So, they decide to sell &quot;Bakery Ownership Coupons&quot; to their regular customers and anyone else interested. This first sale of coupons is like an IPO. Each coupon represents a small piece of ownership in the bakery. Once you buy a coupon, you become a part-owner. Later, these coupons can be traded among people who love the bakery.
+</p>
+<h2>Things people get confused about</h2>
+<p>
+Here are a few common misunderstandings about IPOs:
+</p>
+<ul>
+<li><strong>Myth:</strong> Listing gain is guaranteed.</li>
+<p>
+    *   <strong>Fact:</strong> There is no guarantee that an IPO stock will list at a higher price than its issue price. Stock prices can go up or down on listing day and afterwards, depending on market conditions and company performance.
+</p>
+<li><strong>Myth:</strong> If I apply for an IPO, I will definitely get shares.</li>
+<p>
+    *   <strong>Fact:</strong> If an IPO is very popular and receives more applications than available shares (oversubscribed), the allotment of shares to retail investors is done through a lottery system. You might not get any shares even if you apply.
+</p>
+<li><strong>Myth:</strong> IPOs are only for very rich people.</li>
+<p>
+    *   <strong>Fact:</strong> Retail investors can apply for IPOs with a relatively small minimum investment, which is usually capped at ₹2 lakhs. This makes IPOs accessible to a wide range of investors.
+</p>
+</ul>
+<h2>FAQ</h2>
+<h3>How do I even apply for an IPO?</h3>
+<p>
+You can apply for an IPO through your demat account using the ASBA (Applications Supported by Blocked Amount) facility, usually available through your bank&#x27;s net banking portal or your stockbroker&#x27;s platform.
+</p>
+<h3>What is a lot size?</h3>
+<p>
+A lot size is the minimum number of shares you must bid for in an IPO. You cannot apply for fewer shares than the specified lot size.
+</p>
+<h3>Can I apply for more than one lot?</h3>
+<p>
+Yes, you can apply for multiple lots. However, for retail investors, the total application value cannot exceed ₹2 lakhs.
+</p>
+<h3>What is the difference between Mainboard and SME IPOs?</h3>
+<p>
+Mainboard IPOs are for larger, more established companies that meet stricter eligibility criteria for listing on the main exchanges (NSE/BSE). SME IPOs are for smaller companies, listed on separate SME platforms of the exchanges, with different regulations and trading mechanisms.
+</p>
+<h3>What happens if an IPO is undersubscribed?</h3>
+<p>
+If an IPO is undersubscribed (meaning fewer applications than available shares), all applicants might receive the shares they applied for. In some cases, if the subscription is too low, the IPO might even be cancelled.
+</p>
+<h2>Sources</h2>
+<ul>
+<li>NSE upcoming/current issues data</li>
+</ul>
+<p>
+<em>This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.</em>
+</p></article><footer class="site">© myfinancial.in · <em>For Indians who'd rather understand than be sold to.</em> · <a href="https://myfinancial.in" style="color:inherit;">myfinancial.in</a></footer>
+</body></html>
