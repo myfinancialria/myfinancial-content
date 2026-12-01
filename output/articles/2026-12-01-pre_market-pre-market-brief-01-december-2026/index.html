@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#0B2545; --green:#16A34A; --red:#DC2626; --grey:#6B7280; --bg:#F8FAFC; --card:#FFFFFF; --grid:#E5E7EB; --accent:#1D4ED8; }
+* { box-sizing:border-box; }
+body { font-family:'Inter',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--navy); margin:0; padding:0; line-height:1.65; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:760px; margin:0 auto; padding:40px 22px 80px; }
+header.site { display:flex; justify-content:space-between; align-items:center; padding:16px 22px; border-bottom:1px solid var(--grid); background:#fff; }
+header.site a.brand { color:var(--navy); font-weight:800; text-decoration:none; font-size:18px; }
+header.site .meta { color:var(--grey); font-size:13px; }
+nav.tabs { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--grid); overflow-x:auto; -webkit-overflow-scrolling:touch; white-space:nowrap; }
+nav.tabs .inner { display:inline-flex; gap:4px; padding:0 14px; }
+nav.tabs a { display:inline-block; padding:13px 14px; color:var(--grey); text-decoration:none; font-size:14px; font-weight:600; border-bottom:2px solid transparent; }
+nav.tabs a:hover { color:var(--navy); }
+nav.tabs a.active { color:var(--accent); border-bottom-color:var(--accent); }
+h1.page { font-size:30px; font-weight:800; letter-spacing:-0.02em; margin:0 0 6px; }
+.blurb { color:var(--grey); font-size:15px; margin:0 0 24px; }
+article h1 { font-size:34px; line-height:1.2; margin:0 0 8px; font-weight:800; letter-spacing:-0.02em; }
+article .byline { color:var(--grey); font-size:14px; margin-bottom:30px; }
+article h2 { font-size:24px; margin:38px 0 14px; font-weight:700; letter-spacing:-0.01em; }
+article h3 { font-size:18px; margin:24px 0 10px; font-weight:700; color:#1E293B; }
+article p { margin:10px 0; font-size:17px; }
+article ul, article ol { padding-left:24px; }
+article li { margin:6px 0; font-size:17px; }
+article strong { font-weight:600; }
+article a { color:var(--accent); text-decoration:none; border-bottom:1px solid #BFDBFE; }
+article a:hover { background:#EFF6FF; }
+article blockquote { border-left:3px solid var(--grid); margin:14px 0; padding:6px 14px; color:var(--grey); }
+article code { background:#F1F5F9; padding:2px 6px; border-radius:4px; font-size:15px; }
+article pre { background:#0B2545; color:#E2E8F0; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:14px; }
+article pre code { background:none; padding:0; color:inherit; }
+article hr { border:none; border-top:1px solid var(--grid); margin:28px 0; }
+article table { border-collapse:collapse; width:100%; margin:18px 0; font-size:15px; }
+article th, article td { border:1px solid var(--grid); padding:8px 10px; text-align:left; }
+article th { background:#F1F5F9; }
+article figure.hero { margin:0 0 28px; border-radius:14px; overflow:hidden; aspect-ratio:16/9; background:#E2E8F0; }
+article figure.hero img { width:100%; height:100%; object-fit:cover; display:block; }
+.tldr { background:#FFFBEB; border-left:3px solid #F59E0B; padding:16px 18px; border-radius:6px; margin:24px 0; }
+.tldr p:first-child { font-weight:700; margin-top:0; color:#92400E; }
+.list-item { padding:18px 0; border-bottom:1px solid var(--grid); }
+.list-item .thumb { display:block; width:100%; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#E2E8F0; margin-bottom:10px; }
+.list-item .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.list-item h3 { margin:0 0 6px; font-size:20px; }
+.list-item h3 a { color:var(--navy); border:none; text-decoration:none; }
+.list-item .meta { color:var(--grey); font-size:13px; }
+.list-item .meta .cat { color:var(--accent); font-weight:600; }
+.empty { color:var(--grey); font-size:15px; padding:30px 0; }
+ .stories-note { background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; padding:14px 16px; border-radius:10px; font-size:14px; margin:0 0 22px; }
+/* ---- IPO Watch page ---- */
+.disclaimer { background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; padding:12px 16px; border-radius:8px; font-size:14px; margin:0 0 22px; }
+.ipo-intro { color:var(--grey); font-size:16px; margin:0 0 22px; }
+.section-lead { color:var(--grey); font-size:15px; margin:2px 0 14px; }
+.ipo-sec { font-size:22px; font-weight:700; margin:34px 0 4px; letter-spacing:-0.01em; }
+.tbl-scroll { overflow-x:auto; margin:12px 0 6px; border:1px solid var(--grid); border-radius:10px; }
+table.ipo { width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+table.ipo th, table.ipo td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--grid); white-space:nowrap; }
+table.ipo th { background:#F1F5F9; color:#334155; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; }
+table.ipo td.company { white-space:normal; font-weight:600; color:var(--navy); }
+table.ipo tr:last-child td { border-bottom:none; }
+table.ipo .num { text-align:right; font-variant-numeric:tabular-nums; }
+.pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pill.up { background:#DCFCE7; color:#166534; }
+.pill.down { background:#FEE2E2; color:#991B1B; }
+.pill.flat { background:#F1F5F9; color:#475569; }
+.pill.tag { background:#FEF3C7; color:#92400E; }
+.read-more { display:inline-block; margin:8px 0 8px; font-size:14px; font-weight:600; color:var(--accent); text-decoration:none; }
+.sector-wrap { max-width:1120px; }
+.sector-hero { background:linear-gradient(135deg,#0B2545 0%,#123D68 62%,#1D4ED8 100%); color:#fff; border-radius:18px; padding:34px 34px 30px; margin-bottom:22px; box-shadow:0 16px 34px rgba(11,37,69,.14); }
+.sector-hero .eyebrow { color:#BFDBFE; text-transform:uppercase; letter-spacing:.12em; font-size:11px; font-weight:800; margin:0 0 10px; }
+.sector-hero h1 { font-size:38px; line-height:1.1; letter-spacing:-.03em; margin:0 0 12px; }
+.sector-hero p { max-width:760px; margin:0; font-size:17px; color:#E0F2FE; }
+.sector-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.sector-meta span { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); border-radius:999px; padding:6px 10px; font-size:12px; color:#DBEAFE; }
+.research-note { border:1px solid #BFDBFE; background:#EFF6FF; color:#1E3A8A; border-radius:10px; padding:14px 16px; font-size:14px; margin:0 0 20px; }
+.sector-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+.sector-toolbar label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.sector-search { flex:1 1 240px; min-width:200px; padding:11px 13px; border:1px solid var(--grid); border-radius:9px; font:inherit; color:var(--navy); background:#fff; }
+.sector-filter { border:1px solid var(--grid); background:#fff; color:#475569; border-radius:999px; padding:8px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.sector-filter.active, .sector-filter:hover { background:#DBEAFE; border-color:#93C5FD; color:#1D4ED8; }
+.sector-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sector-card { background:#fff; border:1px solid var(--grid); border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(15,23,42,.035); }
+.sector-card[hidden] { display:none; }
+.sector-card summary { list-style:none; cursor:pointer; padding:20px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.sector-card summary::-webkit-details-marker { display:none; }
+.sector-card summary > div { display:flex; gap:12px; min-width:0; }
+.sector-index { display:grid; place-items:center; flex:0 0 34px; height:34px; border-radius:10px; background:#EFF6FF; color:#1D4ED8; font-size:12px; font-weight:800; }
+.sector-card h2 { margin:0; font-size:20px; line-height:1.2; letter-spacing:-.02em; }
+.sector-card summary p { margin:5px 0 0; color:var(--grey); font-size:13px; line-height:1.45; }
+.sector-view { color:#64748B; font-size:12px; font-weight:700; white-space:nowrap; padding-top:4px; }
+.sector-card[open] .sector-view::after { content:' ↑'; }
+.sector-card:not([open]) .sector-view::after { content:' ↓'; }
+.subsector-list { border-top:1px solid var(--grid); padding:0 16px 16px; }
+.subsector-card { padding:18px 4px 20px; border-bottom:1px solid var(--grid); }
+.subsector-card:last-child { border-bottom:0; padding-bottom:4px; }
+.subsector-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.subsector-head h3 { margin:0; font-size:17px; color:var(--navy); }
+.signal { border-radius:999px; padding:4px 8px; font-size:11px; font-weight:800; white-space:nowrap; }
+.signal.constructive { background:#DCFCE7; color:#166534; }
+.signal.watch { background:#FEF3C7; color:#92400E; }
+.signal.defensive { background:#E0E7FF; color:#3730A3; }
+.subsector-analysis { margin:9px 0 14px; font-size:14px; color:#334155; line-height:1.55; }
+.impact-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.impact-box { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:9px; padding:11px 12px; }
+.impact-box .label, .swot-box .label, .policy-strip .label { display:block; color:#64748B; text-transform:uppercase; letter-spacing:.08em; font-size:10px; font-weight:800; margin-bottom:4px; }
+.impact-box p { margin:0; font-size:13px; line-height:1.5; color:#334155; }
+.news-list { margin:0; padding-left:18px; }
+.news-list li { margin:4px 0; font-size:13px; line-height:1.4; color:#334155; }
+.news-list a, .policy-strip a { color:#1D4ED8; border-bottom:1px solid #BFDBFE; }
+.swot-title { margin:16px 0 8px; color:#64748B; text-transform:uppercase; letter-spacing:.08em; font-size:10px; font-weight:800; }
+.swot-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.swot-box { border-radius:8px; padding:9px 10px; background:#fff; border:1px solid #E2E8F0; }
+.swot-box p { margin:0; font-size:12px; line-height:1.4; color:#334155; }
+.swot-box.s { border-left:3px solid #16A34A; }.swot-box.w { border-left:3px solid #F59E0B; }.swot-box.o { border-left:3px solid #2563EB; }.swot-box.t { border-left:3px solid #DC2626; }
+.policy-strip { margin-top:12px; border-radius:9px; padding:10px 12px; background:#F5F3FF; border:1px solid #DDD6FE; }
+.policy-strip p { margin:0; font-size:13px; line-height:1.5; color:#4338CA; }
+.sector-bottom { margin-top:22px; background:#fff; border:1px solid var(--grid); border-radius:12px; padding:18px 20px; color:#475569; font-size:13px; }
+.sector-bottom strong { color:var(--navy); }
+@media (max-width: 820px) { .sector-grid { grid-template-columns:1fr; } }
+@media (max-width: 640px) { .sector-hero { padding:26px 22px; }.sector-hero h1 { font-size:30px; }.impact-grid { grid-template-columns:1fr; } }
+footer.site { text-align:center; color:var(--grey); font-size:13px; padding:36px 22px; border-top:1px solid var(--grid); margin-top:48px; }
+@media (max-width: 640px) { .wrap { padding:26px 18px 60px; } article h1 { font-size:28px; } article h2 { font-size:21px; } article p, article li { font-size:16px; } h1.page { font-size:25px; } }
+</style>
+<title>Pre-Market Brief — 01 December 2026</title>
+<meta name="description" content="Global tone is broadly positive from US and European markets, with US tech leading the way. GIFT Nifty signals a likely gap-down opening for the Indian market.">
+<meta name="keywords" content="markets, stocks, indian, positive, contracts, economictimes, indiatimes, support">
+<meta name="author" content="MyFinancial">
+<link rel="canonical" href="https://myfinancialria.github.io/myfinancial-content/articles/2026-12-01-pre_market-pre-market-brief-01-december-2026/">
+<meta property="og:title" content="Pre-Market Brief — 01 December 2026">
+<meta property="og:description" content="Global tone is broadly positive from US and European markets, with US tech leading the way. GIFT Nifty signals a likely gap-down opening for the Indian market.">
+<meta property="og:url" content="https://myfinancialria.github.io/myfinancial-content/articles/2026-12-01-pre_market-pre-market-brief-01-december-2026/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Pre-Market Brief \u2014 01 December 2026", "description": "Global tone is broadly positive from US and European markets, with US tech leading the way. GIFT Nifty signals a likely gap-down opening for the Indian market.", "author": {"@type": "Organization", "name": "myfinancial", "url": "https://myfinancial.in"}, "publisher": {"@type": "Organization", "name": "myfinancial", "url": "https://myfinancial.in"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://myfinancialria.github.io/myfinancial-content/articles/2026-12-01-pre_market-pre-market-brief-01-december-2026/"}</script>
+</head>
+<body>
+<header class="site"><a class="brand" href="../../">myfinancial.in</a><span class="meta">Personal finance · markets · for 15L+ earners and NRIs</span></header>
+<nav class="tabs"><div class="inner"><a href="../../">Latest</a><a href="../../personal-finance/">Personal Finance</a><a href="../../stories/">Stories</a><a href="../../macro/">Macro &amp; Markets</a><a href="../../results/">Result Analysis</a><a href="../../ipo/">IPO Watch</a><a href="../../pre-market/" class="active">Pre-Market</a><a href="../../market-wrap/">Market Wrap</a><a href="../../explained/">Explained</a><a href="../../fno-pulse/">F&amp;O Pulse</a><a href="../../mavericks/">Business Mavericks</a><a href="../../market-pulse/">Market Pulse</a><a href="../../sector-analysis/">Sector Analysis</a><a href="../../news/">News</a></div></nav>
+<article class="wrap"><figure class="hero"><img src="hero.jpg" alt="" loading="eager"></figure><div class="byline">Pre-Market · 2026-12-01</div><h1>Pre-Market Brief — 01 December 2026</h1>
+<div class="tldr"><p>TL;DR</p>
+<ul>
+<li>Global tone is broadly positive from US and European markets, with US tech leading the way.</li>
+<li>GIFT Nifty signals a likely gap-down opening for the Indian market.</li>
+<li>FIIs have been consistent net buyers, providing strong support, while DIIs were net sellers yesterday.</li>
+<li>The rebound in US AI stocks and BlackRock&#x27;s expectation of continued FII inflows into India are key positive news.</li>
+<li>Key Nifty level to watch for immediate support is 25812 (S1) and resistance at 26025 (R1).</li>
+<li>The day&#x27;s main risks include volatility in crude oil prices, rising US 10-year yields, and anticipation of the RBI policy decision.</li>
+</ul>
+</div>
+<h2>How global markets traded — and what it means for India</h2>
+<p>
+Global markets closed on a positive note yesterday, with US indices showing a strong rebound, particularly in technology and AI-related stocks. European markets also ended in the green. While data for key Asian markets like Nikkei, Hang Seng, and Shanghai is unavailable, the overnight global sentiment appears supportive.
+</p>
+<table><thead><tr><th>Index</th><th>Close</th><th>% Change</th></tr></thead><tbody>
+<tr><td>Dow Jones</td><td>50936.30</td><td>+0.22%</td></tr>
+<tr><td>Nasdaq</td><td>24795.75</td><td>+1.29%</td></tr>
+<tr><td>S&amp;P 500</td><td>7404.34</td><td>+0.81%</td></tr>
+<tr><td>FTSE 100</td><td>10785.39</td><td>+0.84%</td></tr>
+<tr><td>Nikkei 225</td><td>data unavailable</td><td>data unavailable</td></tr>
+<tr><td>Hang Seng</td><td>data unavailable</td><td>data unavailable</td></tr>
+<tr><td>Shanghai</td><td>data unavailable</td><td>data unavailable</td></tr>
+</tbody></table>
+<p>
+<strong>Interpretation:</strong> The positive closing in US markets, especially the strong performance of tech and AI stocks, provides a favourable global cue. European markets also contributed to the positive sentiment. This could offer some underlying support to Indian equities, particularly the IT sector, despite a negative signal from GIFT Nifty.
+</p>
+<h2>Currency, commodities and yields</h2>
+<ul>
+<li><strong>USD/INR:</strong> Closed at ₹92.49, strengthening by 0.54% against the US Dollar.</li>
+<li><strong>Dollar Index:</strong> Rose by 0.33% to 104.73.</li>
+<li><strong>Brent Crude:</strong> Fell by 3.76% to $92.06 per barrel.</li>
+<li><strong>WTI Crude:</strong> Rose by 4.64% to $86.22 per barrel.</li>
+<li><strong>Gold:</strong> Declined by 0.77% to $3637.40 per ounce.</li>
+<li><strong>Silver:</strong> Increased by 1.33% to $43.49 per ounce.</li>
+<li><strong>US 10Y Yield:</strong> Rose by 2.54% to 5.05%.</li>
+</ul>
+<p>
+<strong>Interpretation:</strong> The strengthening of the Indian Rupee against the dollar is generally positive, as it helps ease import costs. However, a rising Dollar Index globally could exert pressure on emerging market currencies in the longer term. In crude oil, the mixed signals with Brent falling but WTI rising indicate underlying volatility; a drop in Brent is favourable for India&#x27;s import bill and sectors like OMCs, paint, and aviation. Gold&#x27;s decline might be linked to a stronger dollar and rising US yields. The increase in US 10-year yields makes US assets more attractive, which could potentially lead to FII outflows from emerging markets like India.
+</p>
+<h2>GIFT Nifty — what it&#x27;s signalling</h2>
+<p>
+GIFT Nifty is currently trading at 25858.50, down 0.76%. This indicates a likely gap-down opening for the Nifty 50 today, relative to its previous close of 25893.25.
+</p>
+<p>
+<strong>Interpretation:</strong> The negative trend in GIFT Nifty suggests that Indian markets are poised for a cautious start, likely opening lower today.
+</p>
+<h2>FII/DII flows — who&#x27;s driving the tape</h2>
+<p>
+Yesterday, Foreign Institutional Investors (FIIs) were net buyers, injecting ₹6,305 crore into the Indian equity market. Domestic Institutional Investors (DIIs), on the other hand, were net sellers, pulling out ₹2,306 crore.
+</p>
+<table><thead><tr><th>Date</th><th>FII Net (₹ crore)</th><th>DII Net (₹ crore)</th></tr></thead><tbody>
+<tr><td>2026-11-30</td><td>+6,305</td><td>-2,306</td></tr>
+<tr><td>2026-11-27</td><td>+1,634</td><td>-556</td></tr>
+<tr><td>2026-11-26</td><td>+5,843</td><td>+5,631</td></tr>
+<tr><td>2026-11-25</td><td>+4,479</td><td>+4,019</td></tr>
+<tr><td>2026-11-23</td><td>+5,673</td><td>-2,760</td></tr>
+</tbody></table>
+<p>
+<strong>Interpretation:</strong> FIIs have been consistently strong net buyers over the last five sessions, providing significant liquidity and supporting the market&#x27;s upward momentum. Yesterday&#x27;s FII buying was substantial, though partially offset by DII selling. The sustained foreign interest remains a key driver for market direction.
+</p>
+<h2>Key levels to watch — Nifty, Bank Nifty &amp; Sensex (technical)</h2>
+<p>
+<strong>NIFTY 50 (prev close 25893.25)</strong>
+</p>
+<table><thead><tr><th>Level</th><th>Value</th></tr></thead><tbody>
+<tr><td>CPR Pivot</td><td>25944.92</td></tr>
+<tr><td>CPR Top</td><td>25970.75</td></tr>
+<tr><td>CPR Bottom</td><td>25919.08</td></tr>
+<tr><td>R1</td><td>26025.48</td></tr>
+<tr><td>R2</td><td>26157.72</td></tr>
+<tr><td>S1</td><td>25812.68</td></tr>
+<tr><td>S2</td><td>25732.12</td></tr>
+<tr><td>Swing High</td><td>26150.55</td></tr>
+<tr><td>Swing Low</td><td>24838.75</td></tr>
+<tr><td>20-DMA</td><td>25249.69</td></tr>
+<tr><td>50-DMA</td><td>23808.64</td></tr>
+</tbody></table>
+<p>
+<strong>BANK NIFTY (prev close 64168.05)</strong>
+</p>
+<table><thead><tr><th>Level</th><th>Value</th></tr></thead><tbody>
+<tr><td>CPR Pivot</td><td>64282.07</td></tr>
+<tr><td>CPR Top</td><td>64339.07</td></tr>
+<tr><td>CPR Bottom</td><td>64225.06</td></tr>
+<tr><td>R1</td><td>64548.98</td></tr>
+<tr><td>R2</td><td>64929.92</td></tr>
+<tr><td>S1</td><td>63901.13</td></tr>
+<tr><td>S2</td><td>63634.22</td></tr>
+<tr><td>Swing High</td><td>65193.4</td></tr>
+<tr><td>Swing Low</td><td>58877.85</td></tr>
+<tr><td>20-DMA</td><td>61282.81</td></tr>
+<tr><td>50-DMA</td><td>57580.19</td></tr>
+</tbody></table>
+<p>
+<strong>SENSEX (prev close 84483.08)</strong>
+</p>
+<table><thead><tr><th>Level</th><th>Value</th></tr></thead><tbody>
+<tr><td>CPR Pivot</td><td>84565.73</td></tr>
+<tr><td>CPR Top</td><td>84607.05</td></tr>
+<tr><td>CPR Bottom</td><td>84524.4</td></tr>
+<tr><td>R1</td><td>84899.58</td></tr>
+<tr><td>R2</td><td>85316.09</td></tr>
+<tr><td>S1</td><td>84149.22</td></tr>
+<tr><td>S2</td><td>83815.37</td></tr>
+<tr><td>Swing High</td><td>85021.02</td></tr>
+<tr><td>Swing Low</td><td>80519.31</td></tr>
+<tr><td>20-DMA</td><td>81960.13</td></tr>
+<tr><td>50-DMA</td><td>76850.23</td></tr>
+</tbody></table>
+<p>
+<strong>Interpretation:</strong> All three indices (Nifty, Bank Nifty, and Sensex) show a narrow CPR width (0.1% to 0.2%), which often suggests that a trending day is more likely than a range-bound one. For Nifty, a break above R1 at 26025 or below S1 at 25812 could set the day&#x27;s direction. Bank Nifty&#x27;s immediate range is defined by R1 at 64548 and S1 at 63901. Sensex will watch R1 at 84899 and S1 at 84149. All indices are trading well above their 20-DMA and 50-DMA, indicating a strong underlying bullish trend.
+</p>
+<h2>Option-chain signals (OI) — where support &amp; resistance sit</h2>
+<ul>
+<li><strong>NIFTY:</strong> PCR 1.06. Highest Call OI is at 26000 (54.36 lakh contracts) and 26500 (53.44 lakh contracts), indicating strong resistance. Highest Put OI is at 25500 (48.41 lakh contracts) and 26000 (44.40 lakh contracts), suggesting immediate support.</li>
+<li><strong>BANK NIFTY:</strong> PCR 0.89. Highest Call OI is at 65000 (11.93 lakh contracts) and 64000 (6.55 lakh contracts), pointing to resistance. Highest Put OI is at 65000 (9.25 lakh contracts) and 64000 (6.87 lakh contracts), indicating support.</li>
+<li><strong>SENSEX:</strong> PCR 0.93. Highest Call OI is at 86000 (13.85 lakh contracts) and 85000 (11.79 lakh contracts), acting as resistance. Highest Put OI is at 84000 (10.39 lakh contracts) and 83000 (10.21 lakh contracts), suggesting support.</li>
+</ul>
+<p>
+<strong>Interpretation:</strong>
+</p>
+<ul>
+<li>Nifty&#x27;s PCR above 1 (1.06) indicates a slightly bullish to neutral sentiment, with a battle expected around the 26000 mark where both calls and puts have high OI.</li>
+<li>Bank Nifty&#x27;s PCR below 1 (0.89) suggests a cautious to slightly bearish bias, with significant resistance at 65000 and 64000, and support also forming around these levels.</li>
+<li>Sensex&#x27;s PCR of 0.93 points to a neutral to slightly cautious outlook, with 85000-86000 acting as a ceiling and 83000-84000 as a floor.</li>
+<p>
+Combining these with technical levels, Nifty&#x27;s immediate trading range could be between 25800 and 26000-26050. Bank Nifty might trade between 63900 and 64500-65000, while Sensex could see action between 84000 and 85000. These are the key levels to respect today.
+</p>
+</ul>
+<h2>Stock &amp; sector news that matters</h2>
+<ul>
+<li><strong>Singapore Airlines to inject up to $936 million into Air India to maintain stake</strong>: Singapore Airlines has approved a significant capital infusion into Air India to maintain its stake, supporting Air India&#x27;s efforts to raise capital.</li>
+<p>
+  <strong>Why it matters</strong>: This is positive news for Air India and the broader Indian aviation sector, signalling confidence and investment in its growth and modernisation plans. It could also indirectly impact listed aviation players by increasing competition or setting a positive tone for the sector.
+</p>
+<li><strong>S&amp;P 500, Nasdaq rise as AI stocks extend rebound, kicking off December higher</strong>: US stocks, particularly AI-related companies, showed resilience and extended their rebound after a previous selloff.</li>
+<p>
+  <strong>Why it matters</strong>: The positive sentiment from the US tech sector, especially the rebound in AI stocks, could provide a tailwind for Indian IT companies, which often track Nasdaq performance. This could boost investor confidence in technology-driven growth.
+</p>
+<li><strong>Foreign inflows to India stocks should stretch into 2027, BlackRock Investment Institute says</strong>: BlackRock Investment Institute expects the recent return of foreign investors to Indian equities to continue into 2027, citing resilient growth.</li>
+<p>
+  <strong>Why it matters</strong>: This is a strong positive signal for the broader Indian equity market. Sustained FII inflows provide crucial liquidity and support market uptrends, indicating global confidence in India&#x27;s economic growth story and offering diversification benefits.
+</p>
+<li><strong>Rupee slips after RBI asks oil firms to partly tap market for dollars</strong>: The Indian Rupee slipped after the Reserve Bank of India advised oil firms to acquire dollars from the open market.</li>
+<p>
+  <strong>Why it matters</strong>: The RBI&#x27;s directive for oil firms to source dollars from the open market can increase dollar demand, potentially putting downward pressure on the Rupee. This could impact importers negatively by increasing their costs and provide a slight tailwind for IT and pharmaceutical exporters.
+</p>
+<li><strong>Sebi extends technology governance, cybersecurity framework to MII subsidiaries from April 2027</strong>: SEBI has introduced new technology governance regulations for subsidiaries of market infrastructure institutions, effective April 1, 2027.</li>
+<p>
+  <strong>Why it matters</strong>: While the implementation is in the future, this move highlights SEBI&#x27;s focus on strengthening market security and governance. It could lead to increased compliance costs for MIIs and their subsidiaries in the long run, but also aims to enhance investor trust and market integrity.
+</p>
+</ul>
+<h2>Events &amp; data to watch — and how markets usually react</h2>
+<ul>
+<li><strong>RBI Monetary Policy Decision:</strong> The Reserve Bank of India&#x27;s upcoming policy decision is a significant domestic event. Markets typically react with heightened volatility around policy announcements, especially concerning interest rate changes or forward guidance on inflation and growth. Any unexpected hawkish or dovish stance can lead to sharp movements in banking, financial, and other rate-sensitive sectors.</li>
+<li><strong>US Jobs Data:</strong> Global markets, including India, closely monitor US economic data like jobs reports. Strong jobs data can signal a robust US economy but might also fuel expectations of higher interest rates by the US Federal Reserve, potentially impacting global capital flows and the dollar. Conversely, weak data could signal an economic slowdown but might ease rate hike fears.</li>
+</ul>
+<h2>What to watch in today&#x27;s session</h2>
+<ol>
+<li>Nifty&#x27;s reaction to the gap-down opening indicated by GIFT Nifty and its ability to recover or sustain below the CPR levels.</li>
+<li>Key technical levels for Nifty (S1 at 25812, R1 at 26025), Bank Nifty (S1 at 63901, R1 at 64548), and Sensex (S1 at 84149, R1 at 84899).</li>
+<li>The continuation of strong FII inflows and how DIIs position themselves.</li>
+<li>Global crude oil price movements, especially Brent, and their potential impact on oil-sensitive stocks like OMCs, paint, and aviation.</li>
+<li>Performance of Indian IT stocks, following the positive rebound in US AI and tech stocks.</li>
+<li>Any further news or commentary related to the upcoming RBI monetary policy decision.</li>
+</ol>
+<h2>Bottom line</h2>
+<p>
+The Indian market is poised for a cautious start, likely opening with a gap-down as indicated by GIFT Nifty, despite positive cues from US markets. The consistent and strong FII buying provides a significant underlying support, but rising US yields and the anticipation of the RBI policy decision introduce elements of caution and potential volatility. Nifty&#x27;s ability to hold above its immediate support levels, particularly 25812, will be crucial in determining the day&#x27;s trend.
+</p>
+<h2>Sources</h2>
+<ul>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-castrol-india-signature-global-among-4-stocks-to-buy-for-wednesday/slideshow/136339075.cms</li>
+<li>https://economictimes.indiatimes.com/markets/companies/singapore-airlines-to-inject-up-to-936-million-into-air-india-to-maintain-stake/articleshow/136337669.cms</li>
+<li>https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/sp-500-nasdaq-open-higher-as-ai-stocks-continue-to-recover/articleshow/136336814.cms</li>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/sebi-extends-technology-governance-cybersecurity-framework-to-mii-subsidiaries-from-april-2027/articleshow/136334523.cms</li>
+<li>https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-meta-tesla-nvidia-anthropic-amazon-amd-broadcom-fed-rate-hike-treasury-yield-news-1-december-2026/liveblog/136333379.cms</li>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/transparent-margin-models-crucial-for-market-participants-to-plan-liquidity-sebi-chairman/articleshow/136333050.cms</li>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/varun-beverages-settles-disclosure-violation-case-with-sebi-pays-rs-22-lakh/articleshow/136332921.cms</li>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/foreign-inflows-to-india-stocks-should-stretch-into-2027-blackrock-investment-institute-says/articleshow/136332808.cms</li>
+<li>https://economictimes.indiatimes.com/markets/bonds/indian-bonds-inch-up-in-thin-trade-ahead-of-rbi-meet/articleshow/136331785.cms</li>
+<li>https://economictimes.indiatimes.com/markets/bonds/iifcl-provides-initial-price-guidance-for-debut-dollar-debt-sale-report/articleshow/136331654.cms</li>
+<li>https://economictimes.indiatimes.com/markets/stocks/news/eg-among-3-stocks-hitting-52-week-low-slipped-up-to-13-in-a-month/slideshow/136330665.cms</li>
+<li>https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slips-after-rbi-asks-oil-firms-to-partly-tap-market-for-dollars/articleshow/136325731.cms</li>
+<li>https://www.livemint.com/market/gold-declines-as-firm-dollar-weighs-us-jobs-data-in-focus-11796153867612.html</li>
+<li>https://www.livemint.com/market/apollos-grewal-cautions-credit-investors-on-ai-concentration-11796152811210.html</li>
+<li>https://www.livemint.com/market/canadian-dollar-steadies-against-us-counterpart-as-oil-prices-jump-11796152698668.html</li>
+</ul></article><footer class="site">© myfinancial.in · <em>For Indians who'd rather understand than be sold to.</em> · <a href="https://myfinancial.in" style="color:inherit;">myfinancial.in</a></footer>
+</body></html>
