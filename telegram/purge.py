@@ -12,9 +12,20 @@ tok, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
 base = f"https://api.telegram.org/bot{tok}"
 max_id = int(os.environ.get("MAX_ID") or 20000)
 
+class _R:
+    ok = False
+    status_code = 0
+    def json(self): return {"description": "network error"}
+
 def call(method, payload):
-    for _ in range(5):
-        r = requests.post(f"{base}/{method}", json=payload, timeout=30)
+    r = _R()
+    for attempt in range(6):
+        try:
+            r = requests.post(f"{base}/{method}", json=payload, timeout=30)
+        except requests.RequestException as ex:
+            print(f"retry {method} after {type(ex).__name__}", flush=True)
+            time.sleep(3 * (attempt + 1))
+            continue
         if r.status_code == 429:
             time.sleep(r.json().get("parameters", {}).get("retry_after", 2) + 1); continue
         return r
@@ -27,6 +38,8 @@ for start in range(1, max_id + 1, 100):
     r = call("deleteMessages", {"chat_id": chat, "message_ids": ids})
     if r.ok and r.json().get("ok"):
         batches_ok += 1
+        if start % 2000 == 1:
+            print(f"..through id {start + 99}", flush=True)
         continue
     for i in ids:
         r1 = call("deleteMessage", {"chat_id": chat, "message_id": i})
