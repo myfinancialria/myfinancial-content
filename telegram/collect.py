@@ -270,13 +270,33 @@ def nse_nifty_chain(s: requests.Session) -> dict:
 
 
 def bse_sensex_chain() -> dict:
+    """SENSEX options from BSE, with retries: BSE's CDN sometimes refuses a runner IP."""
+    last = None
+    for attempt in range(4):
+        try:
+            return _bse_sensex_chain_once()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            print(f"BSE attempt {attempt+1} failed: {str(e)[:120]}", file=sys.stderr)
+            time.sleep(8 * (attempt + 1))
+    raise RuntimeError(f"BSE unavailable after retries: {str(last)[:300]}")
+
+
+def _bse_sensex_chain_once() -> dict:
     """SENSEX index options from BSE's public option-chain API (nearest expiry)."""
-    h = {**UA, "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com"}
+    h = {**UA, "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com",
+         "Accept": "application/json, text/plain, */*"}
     base = "https://api.bseindia.com/BseIndiaAPI/api"
+    sess = requests.Session()
+    sess.headers.update(h)
+    try:
+        sess.get("https://www.bseindia.com/markets/Derivatives/DeriReports/DeriOptionchain.html", timeout=15)
+    except Exception:  # noqa: BLE001
+        pass
     debug = {}
     expiry = None
-    ex = requests.get(f"{base}/ddlExpiry_IV/w", params={"ProductType": "IO", "scrip_cd": "1"},
-                      headers=h, timeout=20)
+    ex = sess.get(f"{base}/ddlExpiry_IV/w", params={"ProductType": "IO", "scrip_cd": "1"},
+                      timeout=20)
     debug["expiry"] = ex.text[:400]
     js = ex.json() if ex.ok else {}
     # Response holds several tables; the expiry list is the one with an *Expir* key.
@@ -289,8 +309,8 @@ def bse_sensex_chain() -> dict:
                 break
     if not expiry:
         raise RuntimeError(f"BSE expiry not found: {debug['expiry']}")
-    r = requests.get(f"{base}/DerivOptionChain_IV/w",
-                     params={"Expiry": expiry or "", "scrip_cd": "1", "strprice": "0"}, headers=h, timeout=25)
+    r = sess.get(f"{base}/DerivOptionChain_IV/w",
+                     params={"Expiry": expiry or "", "scrip_cd": "1", "strprice": "0"}, timeout=25)
     debug["chain"] = r.text[:300]
     j = r.json() if r.ok else {}
     data = j.get("Table") or []
