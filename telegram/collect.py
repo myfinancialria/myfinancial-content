@@ -200,12 +200,18 @@ def analyse_chain(chain_data: dict) -> dict | None:
 
 
 def option_chains(fy) -> dict:
-    out = {}
+    out, errs = {}, []
     for c in CHAINS:
         r = fy.optionchain(data={"symbol": c["underlying"], "strikecount": 20, "timestamp": ""})
         if r.get("code") != 200 and r.get("s") != "ok":
-            raise RuntimeError(f"{c['name']}: {r.get('message')}")
-        out[c["name"]] = analyse_chain(r.get("data"))
+            errs.append(f"{c['name']}: {r.get('message')}")
+            continue
+        res = analyse_chain(r.get("data"))
+        if res:
+            res["source"] = "Fyers"
+            out[c["name"]] = res
+    if errs and not out:
+        raise RuntimeError("; ".join(errs))
     return out
 
 
@@ -221,6 +227,82 @@ INDEX_QUOTES = {"NIFTY 50": "NSE:NIFTY50-INDEX", "SENSEX": "BSE:SENSEX-INDEX",
 def index_quotes(fy) -> dict:
     q = md.fyers_quotes(fy, list(INDEX_QUOTES.values()))
     return {name: q.get(sym, {}) for name, sym in INDEX_QUOTES.items()}
+
+
+# ------------------------------------------------- exchange fallbacks (no Fyers)
+def _summarise(rows: list[dict], spot: float, expiry: str, src: str) -> dict:
+    """rows: [{strike, ce_oi, ce_chg, ce_ltp, pe_oi, pe_chg, pe_ltp}] for one expiry."""
+    ce = [{"strike": r["strike"], "oi": r["ce_oi"], "oich": r["ce_chg"], "ltp": r["ce_ltp"],
+           "option_type": "CE", "strike_price": r["strike"]} for r in rows]
+    pe = [{"strike": r["strike"], "oi": r["pe_oi"], "oich": r["pe_chg"], "ltp": r["pe_ltp"],
+           "option_type": "PE", "strike_price": r["strike"]} for r in rows]
+    # keep 20 strikes either side of spot, like the Fyers request
+    strikes = sorted(r["strike"] for r in rows)
+    if strikes:
+        atm_i = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
+        keep = set(strikes[max(0, atm_i - 20): atm_i + 21])
+        ce = [x for x in ce if x["strike"] in keep]
+        pe = [x for x in pe if x["strike"] in keep]
+    out = analyse_chain({"optionsChain": [{"strike_price": -1, "ltp": spot}] + ce + pe,
+                         "expiryData": [{"date": expiry}]})
+    if out:
+        out["source"] = src
+    return out
+
+
+def nse_nifty_chain(s: requests.Session) -> dict:
+    info = s.get("https://www.nseindia.com/api/option-chain-contract-info?symbol=NIFTY", timeout=20)
+    info.raise_for_status()
+    expiry = info.json()["expiryDates"][0]
+    r = s.get("https://www.nseindia.com/api/option-chain-v3",
+              params={"type": "Indices", "symbol": "NIFTY", "expiry": expiry}, timeout=25)
+    r.raise_for_status()
+    rec = r.json()["records"]
+    rows = []
+    for x in rec["data"]:
+        ce, pe = x.get("CE") or {}, x.get("PE") or {}
+        rows.append({"strike": float(x["strikePrice"]),
+                     "ce_oi": int(ce.get("openInterest") or 0), "ce_chg": int(ce.get("changeinOpenInterest") or 0),
+                     "ce_ltp": float(ce.get("lastPrice") or 0),
+                     "pe_oi": int(pe.get("openInterest") or 0), "pe_chg": int(pe.get("changeinOpenInterest") or 0),
+                     "pe_ltp": float(pe.get("lastPrice") or 0)})
+    return _summarise(rows, float(rec["underlyingValue"]), expiry, "NSE option-chain API")
+
+
+def bse_sensex_chain() -> dict:
+    h = {**UA, "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com"}
+    ex = requests.get("https://api.bseindia.com/BseIndiaAPI/api/ddlExpiry_IV/w",
+                      params={"ProductType": "IO", "scrip_cd": "1"}, headers=h, timeout=20)
+    ex.raise_for_status()
+    tbl = ex.json().get("Table") or []
+    expiry = (tbl[0].get("ExpiryDate") if tbl else None)
+    if not expiry:
+        raise RuntimeError(f"BSE expiry list empty: {ex.text[:200]}")
+    r = requests.get("https://api.bseindia.com/BseIndiaAPI/api/DerivOptionChain_IV/w",
+                     params={"Expiry": expiry, "scrip_cd": "1", "strprice": "0"}, headers=h, timeout=25)
+    r.raise_for_status()
+    j = r.json()
+    data = j.get("Table") or []
+    if not data:
+        raise RuntimeError(f"BSE chain empty: {r.text[:200]}")
+    f = lambda v: float(str(v or 0).replace(",", "") or 0)  # noqa: E731
+    rows = [{"strike": f(x.get("Strike_Price1") or x.get("Strike_Price")),
+             "ce_oi": int(f(x.get("C_Open_Interest"))), "ce_chg": int(f(x.get("C_Absolute_Change_OI"))),
+             "ce_ltp": f(x.get("C_Last_Trd_Price")),
+             "pe_oi": int(f(x.get("Open_Interest"))), "pe_chg": int(f(x.get("Absolute_Change_OI"))),
+             "pe_ltp": f(x.get("Last_Trd_Price"))} for x in data]
+    spot = f(data[0].get("UlaValue") or (j.get("ASON") or {}).get("UlaValue"))
+    out = _summarise([r_ for r_ in rows if r_["strike"] > 0], spot, expiry, "BSE option-chain API")
+    if out is not None:
+        out["raw_keys"] = sorted(data[0].keys())[:40]
+    return out
+
+
+YF_INDEX = {"NIFTY 50": "^NSEI", "SENSEX": "^BSESN", "NIFTY BANK": "^NSEBANK", "INDIA VIX": "^INDIAVIX"}
+
+
+def index_quotes_yf() -> dict:
+    return {name: md.yf_quote(t) for name, t in YF_INDEX.items()}
 
 
 # ------------------------------------------------------------------- runner
@@ -271,6 +353,24 @@ def main() -> int:
         if fy:
             section(data, errors, "option_chains", lambda: option_chains(fy))
             section(data, errors, "index_quotes_fyers", lambda: index_quotes(fy))
+
+    # Fallbacks when Fyers is down or over its daily quota.
+    def _empty_quotes():
+        q = data.get("index_quotes_fyers") or {}
+        return not any((v or {}).get("lp") for v in q.values())
+    if _empty_quotes():
+        section(data, errors, "index_quotes_yf", index_quotes_yf)
+    if slot == "fno":
+        ch = data.get("option_chains") or {}
+        if not ch.get("NIFTY 50"):
+            section(data, errors, "nifty_chain_nse", lambda: nse_nifty_chain(s))
+            if data.get("nifty_chain_nse"):
+                ch["NIFTY 50"] = data.pop("nifty_chain_nse")
+        if not ch.get("SENSEX"):
+            section(data, errors, "sensex_chain_bse", bse_sensex_chain)
+            if data.get("sensex_chain_bse"):
+                ch["SENSEX"] = data.pop("sensex_chain_bse")
+        data["option_chains"] = ch
 
     if not fy:
         for k in ("option_chains", "index_quotes_fyers", "gift_nifty"):
