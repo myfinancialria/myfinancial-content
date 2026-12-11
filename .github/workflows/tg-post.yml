@@ -1,0 +1,62 @@
+name: "Telegram · post report at exact time"
+
+# Started by the Claude scheduled tasks with the finished report. Waits on the
+# runner until post_at (IST), then sends to the MyFinancial HQ channel.
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "premarket | postmarket | fno"
+        required: true
+        type: string
+      post_date:
+        description: "YYYY-MM-DD (IST)"
+        required: true
+        type: string
+      post_at:
+        description: "HH:MM IST, e.g. 08:00. Empty = send now"
+        required: false
+        type: string
+      max_late_minutes:
+        description: "Skip if this late (stale guard)"
+        required: false
+        default: "30"
+        type: string
+      message:
+        description: "Telegram-HTML report body"
+        required: true
+        type: string
+      dry_run:
+        description: "1 = print only"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # A re-dispatch for the same slot and day replaces the one still waiting.
+  group: tg-post-${{ inputs.slot }}-${{ inputs.post_date }}
+  cancel-in-progress: true
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Wait and post
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MESSAGE: ${{ inputs.message }}
+          POST_AT: ${{ inputs.post_at }}
+          POST_DATE: ${{ inputs.post_date }}
+          MAX_LATE_MINUTES: ${{ inputs.max_late_minutes }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python telegram/send.py

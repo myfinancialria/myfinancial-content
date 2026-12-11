@@ -95,7 +95,7 @@ CRITICAL RULES
 - Every data section must end with a short **Interpretation:** line in plain
   English — what it means and how it could affect today's Indian market. This is
   the most important part: readers want the *so what*, not just the numbers.
-- This is educational, not investment advice. No buy/sell/target calls.
+- This is general market commentary for education, not a research report or investment advice. No buy/sell/target calls. Do not write a disclaimer; the official SEBI RA/IA disclaimer is appended automatically.
 
 Article structure (in this exact order):
 

@@ -182,4 +182,4 @@ The 'listing close' is the price at which a company's shares end their first day
 The 'current price' is the latest available market price of the share on the stock exchange as of the date of this report.
 
 ---
-*This is an educational explainer, not investment advice. Past performance is not indicative of future results. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Past performance is not indicative of future results. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*

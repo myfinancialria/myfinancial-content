@@ -140,7 +140,7 @@ def render_article(md_path: Path) -> Path:
 <style>{CSS}</style>
 </head><body>
 <header><a href="../index.html">← Daily F&O Pulse</a></header>
-<div class="meta">Published {date} · educational interpretation, not investment advice</div>
+<div class="meta">Published {date} · educational interpretation, not a recommendation · SEBI RA INH000033053 · IA INA000023162</div>
 {body_html}
 <div class="footer">myfinancial · F&O pulse · data: NSE, BSE, Fyers</div>
 </body></html>"""
@@ -175,7 +175,7 @@ def render_index():
 <style>{CSS}</style>
 </head><body>
 <header><h1>Daily F&amp;O Pulse — India</h1>
-<div class="meta">Auto-published every weekday at 18:30 IST. Data from NSE, BSE, Fyers. Educational, not investment advice.</div></header>
+<div class="meta">Auto-published every weekday at 18:30 IST. Data from NSE, BSE, Fyers. Educational, not a recommendation. Nithin P (MyFinancial) · SEBI RA INH000033053 · IA INA000023162.</div></header>
 {cards if cards else "<p>No articles published yet.</p>"}
 <div class="footer">myfinancial · open-source pipeline · <a href="https://github.com/myfinancialria/daily-fno-pulse">source on GitHub</a></div>
 </body></html>"""

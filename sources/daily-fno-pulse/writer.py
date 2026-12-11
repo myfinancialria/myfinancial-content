@@ -5,7 +5,7 @@ SEBI compliance is non-negotiable: educational tone only. Explicit:
   - NO target prices for any security
   - NO advisory language ("you should ...")
   - Frame everything as "the data shows X, which historically tends to mean Y"
-  - End with disclaimer + author NISM-only status
+  - End with the official SEBI RA/IA disclaimer (from compliance.py)
 
 Reads data/<date>.analysis.json (from analyzer.py).
 Writes articles/<date>-fno-pulse.md.
@@ -18,6 +18,9 @@ import os
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import compliance  # noqa: E402
 from typing import Optional
 
 import requests
@@ -36,7 +39,7 @@ are intelligent but not professional traders; assume they know what a Call
 and Put are but may not know what "max pain" or "PCR" mean — define jargon
 on first use in plain English.
 
-HARD RULES (SEBI compliance — your author holds NISM only, NOT SEBI RA/RIA):
+HARD RULES (SEBI compliance — publisher is a SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162; this public piece is education, not a research report):
 1. NEVER recommend specific buy/sell/hold actions on any security.
 2. NEVER state price targets.
 3. NEVER use advisory phrases: "you should buy", "I recommend", "go long",
@@ -102,15 +105,7 @@ Two-paragraph teaching note: what data points to pull, where (NSE site, broker),
 
 ---
 
-End with EXACTLY this disclaimer block, verbatim:
-
-> **Disclaimer:** This article is published for educational and analytical
-> purposes only. The author holds a NISM certification but is not a SEBI
-> Registered Investment Adviser or Research Analyst. Nothing here
-> constitutes investment advice, a recommendation to buy, sell or hold any
-> security, or a forecast of future prices. Markets carry risk; please
-> consult a SEBI-registered adviser before making any investment decision.
-> Data sourced from NSE, BSE, and Fyers (broker API).
+Do NOT write a disclaimer — the official SEBI RA/IA disclaimer is appended automatically.
 
 Now write the article."""
 
@@ -248,6 +243,8 @@ def main(date_str: str | None = None):
         ""
     ])
     out_path = ARTS / f"{slugify(date_str)}.md"
+    if compliance.REG_LINE not in body:
+        body = body.rstrip() + "\n\n---\n\n" + compliance.FOOTER_MD
     out_path.write_text(front + f"# {title}\n\n" + body.strip() + "\n")
     print(f"Wrote {out_path}")
     return 0
@@ -273,10 +270,7 @@ def fallback_article(a: dict) -> str:
                  "highest Put OI strike (potential floor). When fresh writing today is "
                  "concentrated on calls just above spot, it tends to coincide with a session "
                  "where the upper band acts as resistance the next day, and vice versa.\n")
-    parts.append("\n> **Disclaimer:** This article is published for educational and analytical "
-                 "purposes only. The author holds a NISM certification but is not a SEBI "
-                 "Registered Investment Adviser or Research Analyst. Nothing here "
-                 "constitutes investment advice...\n")
+    parts.append("\n" + compliance.FOOTER_MD + "\n")
     return "\n".join(parts)
 
 

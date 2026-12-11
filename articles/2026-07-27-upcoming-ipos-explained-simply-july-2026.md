@@ -170,4 +170,4 @@ Yes, once your allotted shares are credited to your demat account and the compan
 NSE upcoming/current issues data.
 Official company filings (DRHP/RHP).
 
-*This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*

@@ -12,7 +12,7 @@ Report 2 (category = ipo_listing): "IPO Report Card — 30 to 60 Days After List
 
 HARD RULE baked into the prompt: NO recommendations of any kind. No
 buy/sell/subscribe/avoid/hold calls, no "good IPO / bad IPO" verdicts, no price
-targets or predictions. myfinancial is not a SEBI-registered adviser — these are
+targets or predictions. Public pages are general education, not research reports — these are
 educational explainers only.
 
 Output matches every existing convention (frontmatter + data/articles/<cat>.json)
@@ -49,7 +49,7 @@ Voice & rules:
 - Use ONLY the facts and figures given to you in the data block. Do not invent numbers, dates, or company details. If a figure is missing, say "not yet announced" rather than guessing.
 - Explain concepts with one everyday analogy each (a shop selling shares in itself, a school fete stall, etc.).
 
-ABSOLUTE RULE — you are NOT a SEBI-registered investment adviser:
+ABSOLUTE RULE — this is public educational content, not a research report or advice:
 - NEVER tell the reader to subscribe / apply / buy / sell / avoid / hold anything.
 - NEVER call an IPO "good", "bad", "attractive", "overpriced", "a must", or rate it.
 - NEVER give price targets, predict listing gains, or forecast where a stock will go.
@@ -98,7 +98,7 @@ One everyday analogy that makes "a company selling part of itself to the public"
 ## Sources
 NSE upcoming/current issues data, and any official prospectus links only if present in the data. Never invent a URL.
 
-End with one line, italicised: *This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.*
+End with one line, italicised: *This is an educational explainer, not investment advice.* (The official SEBI registration disclaimer is appended automatically — do not write one.)
 
 Length: 1,000-1,400 words. Write the article now."""
 
@@ -142,7 +142,7 @@ One everyday analogy for "the price the market settles on after the excitement f
 ## Sources
 IPO prices, listing-day prices and current market prices from chittorgarh.com. Never invent a URL.
 
-End with one line, italicised: *This is an educational explainer, not investment advice. Past performance is not indicative of future results. myfinancial is not a SEBI-registered adviser.*
+End with one line, italicised: *This is an educational explainer, not investment advice. Past performance is not indicative of future results.* (The official SEBI registration disclaimer is appended automatically — do not write one.)
 
 Length: 1,000-1,400 words. Write the article now."""
 

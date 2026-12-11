@@ -13,6 +13,7 @@ import html
 import json
 import re
 from pathlib import Path
+import compliance
 
 HERE = Path(__file__).parent
 ARTS = HERE / "articles"
@@ -494,8 +495,8 @@ def render_ipo_page(articles: list[dict]) -> None:
         '<p class="disclaimer"><strong>Educational only.</strong> '
         'This page explains how IPOs work and shows publicly-available numbers. '
         'It contains <strong>no recommendations</strong> — nothing here is a '
-        'suggestion to apply for, buy, sell, or avoid any IPO or stock. '
-        'myfinancial is not a SEBI-registered investment adviser.</p>'
+        'suggestion to apply for, buy, sell, or avoid any IPO or stock.</p>'
+        + compliance.FOOTER_HTML
     )
     intro = (
         '<p class="ipo-intro">An <strong>IPO</strong> (Initial Public Offering) '

@@ -124,4 +124,4 @@ If you don't receive any shares in the allotment process, the money that was blo
 ## Sources
 - NSE upcoming/current issues data
 
-*This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*

@@ -453,7 +453,7 @@ def render(data: dict, when: dt.datetime) -> Image.Image:
     draw.text((40, H - 60), data_line, fill=MUTED, font=small_f)
     draw.text((40, H - 32),
               "Investments are subject to market risks · "
-              "Not investment advice · Consult a SEBI-registered advisor",
+              "Not a recommendation · Nithin P · SEBI RA INH000033053 · IA INA000023162",
               fill=MUTED, font=small_f)
     return img
 

@@ -419,4 +419,4 @@ Mainboard IPOs are for larger companies and list on the main exchanges (NSE and 
 ## Sources
 IPO prices, listing-day prices and current market prices from chittorgarh.com.
 
-*This is an educational explainer, not investment advice. Past performance is not indicative of future results. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Past performance is not indicative of future results. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*

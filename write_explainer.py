@@ -16,7 +16,7 @@ Each run:
 Guardrails baked into the prompt:
   - politics → neutral *political-economy* only (no party/leader opinions).
   - market  → explain CONCEPTS only. Never any buy/sell call, price target,
-              forecast or "tip" (myfinancial is not a SEBI-registered advisor).
+              forecast or "tip" (public content is education, not a research report).
   - every fact must be grounded in current sources; define every term on first use.
 
 Output is consumed unchanged by the rest of the pipeline via CATEGORY=explainer.
@@ -98,7 +98,7 @@ Voice & rules:
 - Use the rupee symbol (₹) and lakhs/crores naturally. Use one concrete, everyday analogy to anchor the idea.
 - Be accurate and current. Only state facts you can verify from live sources via search. Use the latest available figures and say roughly when they are from. If you are unsure of an exact number, describe it qualitatively rather than inventing one.
 - Be strictly neutral on anything political: explain what a policy or decision DOES, never whether it is good/bad or which side is right.
-- You are NOT a SEBI-registered investment adviser. Never give buy/sell calls, price targets, market predictions, or 'tips'. Explain how things work — that is all.
+- This is public educational content from a SEBI-registered RA/IA, not a research report or advice. Never give buy/sell calls, price targets, market predictions, or 'tips'. Never say the publisher is not SEBI-registered. Explain how things work — that is all.
 - Structured, skimmable, friendly. No filler, no hype, no clickbait.
 
 Reply with ONLY the article in clean Markdown — no preamble, no commentary."""

@@ -27,6 +27,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+import compliance
 
 HERE = Path(__file__).parent
 OUT = HERE / "output"
@@ -240,6 +241,7 @@ HEAD = """<!doctype html>
 """
 
 FOOTER = """<footer class="site">© myfinancial.in · <em>For Indians who'd rather understand than be sold to.</em> · <a href="https://myfinancial.in" style="color:inherit;">myfinancial.in</a></footer>
+FOOTER = FOOTER.replace('<footer class="site">', '<footer class="site"><div style="font-size:12px;line-height:1.5;max-width:780px;margin:0 auto 10px;">' + compliance.FOOTER_HTML + '</div>', 1)
 </body></html>
 """
 
@@ -642,8 +644,8 @@ def render_ipo_page(ipo_articles: list[dict]) -> None:
         '<p class="disclaimer"><strong>Educational only.</strong> '
         'This page explains how IPOs work and shows publicly-available numbers. '
         'It contains <strong>no recommendations</strong> — nothing here is a '
-        'suggestion to apply for, buy, sell, or avoid any IPO or stock. '
-        'myfinancial is not a SEBI-registered investment adviser.</p>'
+        'suggestion to apply for, buy, sell, or avoid any IPO or stock.</p>'
+        + compliance.FOOTER_HTML
     )
     intro = (
         '<p class="ipo-intro">An <strong>IPO</strong> (Initial Public Offering) '

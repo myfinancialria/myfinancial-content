@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import re
 from pathlib import Path
+import compliance
 from zoneinfo import ZoneInfo
 
 from llm import call_llm
@@ -143,7 +144,7 @@ def main() -> int:
     sections.extend([
         "---",
         "",
-        "MyFinancial is a SEBI-registered investment adviser. This article is for education only; it is not investment advice or a recommendation. Any advisory service is provided after understanding an individual client's circumstances.",
+        compliance.FOOTER_MD,
         "",
     ])
     body = "\n".join(sections)
