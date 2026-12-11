@@ -150,4 +150,4 @@ Companies conduct IPOs primarily to raise capital for growth, expansion, debt re
 NSE upcoming/current issues data.
 Official company prospectuses (DRHP/RHP) for detailed information.
 
-*This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*

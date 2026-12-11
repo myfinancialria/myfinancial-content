@@ -9,6 +9,7 @@ Runs at 5 PM IST. Posts directly to Telegram — no Pages publish.
 from __future__ import annotations
 
 import datetime as dt
+from zoneinfo import ZoneInfo
 import json
 import os
 import re
@@ -33,7 +34,7 @@ MAX_ITEMS = 25
 
 def fetch_results_last24h() -> list[dict]:
     """Return announcements with subject containing 'Result' in the last 24h."""
-    now = dt.datetime.now()
+    now = dt.datetime.now(ZoneInfo('Asia/Kolkata')).replace(tzinfo=None)
     fr = (now - dt.timedelta(hours=24)).strftime("%d-%m-%Y")
     to = now.strftime("%d-%m-%Y")
     try:
@@ -156,7 +157,7 @@ def post_telegram(chunks: list[str]) -> bool:
 
 
 def main() -> int:
-    when = dt.datetime.now()
+    when = dt.datetime.now(ZoneInfo('Asia/Kolkata')).replace(tzinfo=None)
     print(f"Fetching announcements ({when.strftime('%I:%M %p IST')})...")
     rows = fetch_results_last24h()
     print(f"  -> {len(rows)} results in last 24h")

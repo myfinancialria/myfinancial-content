@@ -1,0 +1,58 @@
+name: "Telegram · collect market data"
+
+# Started by the Claude scheduled tasks (not by cron: GitHub cron on this repo
+# runs hours late). Writes data/telegram/<date>-<slot>.json for the report writer.
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "premarket | postmarket | fno"
+        required: true
+        type: choice
+        options: [premarket, postmarket, fno]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tg-collect-${{ inputs.slot }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fyers daily login
+        continue-on-error: true
+        env:
+          FYERS_CLIENT_ID: ${{ secrets.FYERS_CLIENT_ID }}
+          FYERS_SECRET: ${{ secrets.FYERS_SECRET }}
+          FYERS_REDIRECT: ${{ secrets.FYERS_REDIRECT }}
+          FYERS_FY_ID: ${{ secrets.FYERS_FY_ID }}
+          FYERS_PIN: ${{ secrets.FYERS_PIN }}
+          FYERS_TOTP_KEY: ${{ secrets.FYERS_TOTP_KEY }}
+        run: python auto_login.py
+      - name: Collect
+        env:
+          SLOT: ${{ inputs.slot }}
+          FYERS_CLIENT_ID: ${{ secrets.FYERS_CLIENT_ID }}
+        run: python telegram/collect.py
+      - name: Commit data file
+        run: |
+          git config user.name  "myfinancial-bot"
+          git config user.email "bot@myfinancial.in"
+          git add data/telegram/
+          git diff --cached --quiet && exit 0
+          git commit -m "telegram data: ${{ inputs.slot }} $(TZ=Asia/Kolkata date +%F)"
+          for i in 1 2 3 4; do
+            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i*5))
+          done
+          exit 1

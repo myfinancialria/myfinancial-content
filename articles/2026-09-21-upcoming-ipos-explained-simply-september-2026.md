@@ -188,4 +188,4 @@ If you don't get any shares in an IPO, the money that was blocked in your bank a
 ## Sources
 NSE upcoming/current issues data.
 
-*This is an educational explainer, not investment advice. myfinancial is not a SEBI-registered adviser.*
+*This is an educational explainer, not investment advice. Published by Nithin P (MyFinancial), SEBI Registered Research Analyst INH000033053 and Investment Adviser INA000023162.*
