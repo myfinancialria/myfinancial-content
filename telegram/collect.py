@@ -275,19 +275,20 @@ def bse_sensex_chain() -> dict:
     base = "https://api.bseindia.com/BseIndiaAPI/api"
     debug = {}
     expiry = None
-    for path, params in (("ddlExpiry_IV/w", {"ProductType": "IO", "scrip_cd": "1", "flag": "0"}),
-                         ("ddlExpiry_IV/w", {"ProductType": "IO", "scrip_cd": "1", "Flag": "Expiry"}),
-                         ("BindDDLExpiry/w", {"ProductType": "IO", "scrip_cd": "1"})):
-        try:
-            ex = requests.get(f"{base}/{path}", params=params, headers=h, timeout=20)
-            debug[path + str(params)] = ex.text[:160]
-            tbl = (ex.json() or {}).get("Table") or []
-            cand = [v for row in tbl for k, v in row.items() if "expir" in k.lower()]
-            if cand:
-                expiry = cand[0]
+    ex = requests.get(f"{base}/ddlExpiry_IV/w", params={"ProductType": "IO", "scrip_cd": "1"},
+                      headers=h, timeout=20)
+    debug["expiry"] = ex.text[:400]
+    js = ex.json() if ex.ok else {}
+    # Response holds several tables; the expiry list is the one with an *Expir* key.
+    for tbl in (js.values() if isinstance(js, dict) else []):
+        if isinstance(tbl, list):
+            vals = [v for row in tbl if isinstance(row, dict)
+                    for k, v in row.items() if "expir" in k.lower() and v]
+            if vals:
+                expiry = vals[0]
                 break
-        except Exception as e:  # noqa: BLE001
-            debug[path] = repr(e)[:160]
+    if not expiry:
+        raise RuntimeError(f"BSE expiry not found: {debug['expiry']}")
     r = requests.get(f"{base}/DerivOptionChain_IV/w",
                      params={"Expiry": expiry or "", "scrip_cd": "1", "strprice": "0"}, headers=h, timeout=25)
     debug["chain"] = r.text[:300]
