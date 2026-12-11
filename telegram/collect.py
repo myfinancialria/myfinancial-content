@@ -232,17 +232,17 @@ def index_quotes(fy) -> dict:
 # ------------------------------------------------- exchange fallbacks (no Fyers)
 def _summarise(rows: list[dict], spot: float, expiry: str, src: str) -> dict:
     """rows: [{strike, ce_oi, ce_chg, ce_ltp, pe_oi, pe_chg, pe_ltp}] for one expiry."""
-    ce = [{"strike": r["strike"], "oi": r["ce_oi"], "oich": r["ce_chg"], "ltp": r["ce_ltp"],
+    ce = [{"oi": r["ce_oi"], "oich": r["ce_chg"], "ltp": r["ce_ltp"],
            "option_type": "CE", "strike_price": r["strike"]} for r in rows]
-    pe = [{"strike": r["strike"], "oi": r["pe_oi"], "oich": r["pe_chg"], "ltp": r["pe_ltp"],
+    pe = [{"oi": r["pe_oi"], "oich": r["pe_chg"], "ltp": r["pe_ltp"],
            "option_type": "PE", "strike_price": r["strike"]} for r in rows]
     # keep 20 strikes either side of spot, like the Fyers request
     strikes = sorted(r["strike"] for r in rows)
     if strikes:
         atm_i = min(range(len(strikes)), key=lambda i: abs(strikes[i] - spot))
         keep = set(strikes[max(0, atm_i - 20): atm_i + 21])
-        ce = [x for x in ce if x["strike"] in keep]
-        pe = [x for x in pe if x["strike"] in keep]
+        ce = [x for x in ce if x["strike_price"] in keep]
+        pe = [x for x in pe if x["strike_price"] in keep]
     out = analyse_chain({"optionsChain": [{"strike_price": -1, "ltp": spot}] + ce + pe,
                          "expiryData": [{"date": expiry}]})
     if out:
@@ -270,31 +270,44 @@ def nse_nifty_chain(s: requests.Session) -> dict:
 
 
 def bse_sensex_chain() -> dict:
+    """SENSEX index options from BSE's public option-chain API (nearest expiry)."""
     h = {**UA, "Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com"}
-    ex = requests.get("https://api.bseindia.com/BseIndiaAPI/api/ddlExpiry_IV/w",
-                      params={"ProductType": "IO", "scrip_cd": "1"}, headers=h, timeout=20)
-    ex.raise_for_status()
-    tbl = ex.json().get("Table") or []
-    expiry = (tbl[0].get("ExpiryDate") if tbl else None)
-    if not expiry:
-        raise RuntimeError(f"BSE expiry list empty: {ex.text[:200]}")
-    r = requests.get("https://api.bseindia.com/BseIndiaAPI/api/DerivOptionChain_IV/w",
-                     params={"Expiry": expiry, "scrip_cd": "1", "strprice": "0"}, headers=h, timeout=25)
-    r.raise_for_status()
-    j = r.json()
+    base = "https://api.bseindia.com/BseIndiaAPI/api"
+    debug = {}
+    expiry = None
+    for path, params in (("ddlExpiry_IV/w", {"ProductType": "IO", "scrip_cd": "1", "flag": "0"}),
+                         ("ddlExpiry_IV/w", {"ProductType": "IO", "scrip_cd": "1", "Flag": "Expiry"}),
+                         ("BindDDLExpiry/w", {"ProductType": "IO", "scrip_cd": "1"})):
+        try:
+            ex = requests.get(f"{base}/{path}", params=params, headers=h, timeout=20)
+            debug[path + str(params)] = ex.text[:160]
+            tbl = (ex.json() or {}).get("Table") or []
+            cand = [v for row in tbl for k, v in row.items() if "expir" in k.lower()]
+            if cand:
+                expiry = cand[0]
+                break
+        except Exception as e:  # noqa: BLE001
+            debug[path] = repr(e)[:160]
+    r = requests.get(f"{base}/DerivOptionChain_IV/w",
+                     params={"Expiry": expiry or "", "scrip_cd": "1", "strprice": "0"}, headers=h, timeout=25)
+    debug["chain"] = r.text[:300]
+    j = r.json() if r.ok else {}
     data = j.get("Table") or []
     if not data:
-        raise RuntimeError(f"BSE chain empty: {r.text[:200]}")
+        raise RuntimeError(f"BSE chain empty. debug={json.dumps(debug)[:900]}")
     f = lambda v: float(str(v or 0).replace(",", "") or 0)  # noqa: E731
     rows = [{"strike": f(x.get("Strike_Price1") or x.get("Strike_Price")),
              "ce_oi": int(f(x.get("C_Open_Interest"))), "ce_chg": int(f(x.get("C_Absolute_Change_OI"))),
              "ce_ltp": f(x.get("C_Last_Trd_Price")),
              "pe_oi": int(f(x.get("Open_Interest"))), "pe_chg": int(f(x.get("Absolute_Change_OI"))),
              "pe_ltp": f(x.get("Last_Trd_Price"))} for x in data]
-    spot = f(data[0].get("UlaValue") or (j.get("ASON") or {}).get("UlaValue"))
-    out = _summarise([r_ for r_ in rows if r_["strike"] > 0], spot, expiry, "BSE option-chain API")
-    if out is not None:
-        out["raw_keys"] = sorted(data[0].keys())[:40]
+    spot = f(data[0].get("UlaValue"))
+    out = _summarise([r_ for r_ in rows if r_["strike"] > 0], spot,
+                     expiry or str(data[0].get("End_TimeStamp") or data[0].get("ExpiryDate") or ""),
+                     "BSE option-chain API")
+    if out is None:
+        raise RuntimeError(f"BSE chain unparsed. keys={sorted(data[0].keys())} debug={json.dumps(debug)[:600]}")
+    out["raw_first_row"] = {k: data[0][k] for k in list(data[0])[:30]}
     return out
 
 
