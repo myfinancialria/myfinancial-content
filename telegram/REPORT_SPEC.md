@@ -63,94 +63,71 @@ participants who follow MyFinancial. They want the numbers and what changed, fas
   "support/resistance that will hold".
 - Do not add a disclaimer; `telegram/send.py` appends the official footer.
 
-## Telegram formatting
+## Output format: colour-coded image cards
 
-Telegram HTML only: `<b>`, `<i>`, `<u>`, `<code>`, `<a href="">`. Escape `&` as
-`&amp;`, `<` as `&lt;`, `>` as `&gt;` in text. No Markdown, no tables. Use `•` for
-bullets and `▲`/`▼` for up/down. Blank line between sections.
+Reports are posted as image cards (an album of 1–3 pages), rendered by
+`telegram/render.py` from a JSON report. Write the JSON, not Telegram HTML.
 
-## Templates
+Colour rule: **bullish = green, bearish = red, neutral = blue.** Set `"tone"` to
+`"bull"`, `"bear"` or `"neutral"` on the headline and on every bullet. For stats,
+rows and movers the colour comes from the sign of the change (+ green, − red);
+set `"tone": "neutral"` on anything that is not directional (VIX, PCR, max pain,
+turnover, USD/INR, yields). Tone describes what the number did, not a forecast.
+
+Keep it scannable: short labels, one idea per bullet (max ~25 words), 6–9 sections.
+Plain text only inside JSON strings (no HTML, no Markdown). Write minus signs as "-".
+
+Schema (see the docstring in `telegram/render.py`):
+```json
+{
+  "slot": "premarket | postmarket | fno",
+  "title": "Pre-Market Brief | Market Close | FII/DII & Derivatives",
+  "date": "Mon, 14 Dec 2026",
+  "note": "optional grey line, e.g. which NSE data was not yet published",
+  "headline": {"text": "one or two sentences: the story of the session", "tone": "bull"},
+  "sections": [
+    {"title": "Scoreboard", "type": "stats", "items": [{"label": "Nifty 50", "value": "25,941.95", "change": "+222.50", "pct": "+0.87%"}]},
+    {"title": "Breadth", "type": "breadth", "advances": 1139, "declines": 1437, "extra": [{"label": "52-wk highs", "value": "49"}]},
+    {"title": "Nifty 50 movers", "type": "movers", "up": [{"label": "Axis Bank", "value": "+2.89%"}], "down": [{"label": "Infosys", "value": "-1.63%"}]},
+    {"title": "Index futures · long vs short", "type": "bars", "items": [{"label": "FII", "long": 46560, "short": 131263, "note": "net short 84.7K"}]},
+    {"title": "NIFTY options · expiry 15 Dec", "type": "rows", "items": [{"label": "PCR (OI)", "value": "1.15", "tone": "neutral"}]},
+    {"title": "News that matters", "type": "bullets", "items": [{"text": "...", "source": "Reuters", "tone": "bear"}]}
+  ],
+  "caption": "1–2 plain sentences for the Telegram caption (max 600 characters)"
+}
+```
+`movers` also accepts `up_title` / `down_title` (e.g. "Put OI walls" / "Call OI walls").
+Do not add a disclaimer: the renderer adds the SEBI RA/IA footer to the image and the caption.
+
+## Section plan per report
 
 ### Pre-market (08:00)
-```
-🌅 <b>Pre-Market Brief | Fri, 12 Dec 2026</b>
-
-<b>The setup</b>
-One or two lines: GIFT Nifty gap read + the single biggest overnight driver.
-
-<b>Global cues</b>
-• US close: Dow ▲0.4% | S&P 500 ▲0.2% | Nasdaq ▼0.1%
-• Asia now: Nikkei ▲0.8% | Hang Seng ▼0.3%
-• GIFT Nifty 25,710 (▼0.4%) → indicates gap-down of ~95 pts
-• Brent $63.2 (▲1.1%) | Gold $3,690 | Dollar Index 99.1 | US 10Y 4.12% | USD/INR 88.4
-
-<b>India yesterday</b>
-• Nifty 50 25,719 (▼0.3%) | Sensex 84,102 (▼0.3%) | Bank Nifty …
-• Breadth: 1,210 advances / 1,780 declines | India VIX 11.8
-
-<b>Institutional flows (prev. day, cash)</b>
-• FII ▲₹4,986 cr | DII ▲₹3,944 cr
-
-<b>On the calendar today</b>
-• Results: …  • Ex-dates: …  • Data/events: …
-
-<b>News that matters</b>
-• … (Source)
-```
+1. headline: GIFT Nifty gap read + the biggest overnight driver
+2. `stats` US close (Dow, S&P 500, Nasdaq) + Nikkei/GIFT Nifty
+3. `rows` Global cues: Brent, gold, Dollar Index, US 10Y, USD/INR, Hang Seng/Shanghai
+4. `stats` India yesterday: Nifty 50, Bank Nifty, Midcap 100, Smallcap 100
+5. `breadth` previous day (+ India VIX, weakest/strongest sector as chips)
+6. `rows` Institutional flows (prev day, cash): FII/FPI net, DII net (buy/sell in note)
+7. `bullets` On the calendar today (results, ex-dates, data/events) — tone neutral
+8. `bullets` News that matters (3–5, with source)
 
 ### Post-market (17:00)
-```
-📊 <b>Market Close | Thu, 11 Dec 2026</b>
-
-<b>The day in one line</b>
-How Nifty moved through the session (range, turn, close near high/low).
-
-<b>Scoreboard</b>
-• Nifty 50 25,640 ▼79 (▼0.31%) | Sensex … | Bank Nifty …
-• Midcap 100 … | Smallcap 100 … | India VIX …
-
-<b>Breadth</b> 1,120 ▲ / 1,890 ▼ | 52-wk highs 41 / lows 63
-
-<b>Sectors</b>
-▲ IT +1.2%, Pharma +0.6%  ▼ Metal −1.8%, Realty −1.4%
-
-<b>Nifty movers</b>
-▲ … | ▼ …
-
-<b>Most active (value)</b> …
-
-<b>What drove it</b>
-• … (Source)
-
-<b>After hours</b> Results/events due tonight or tomorrow morning.
-```
+1. headline: how Nifty moved through the session
+2. `stats` Scoreboard: Nifty 50, Sensex, Bank Nifty, India VIX (neutral), Midcap 150, Smallcap 250
+3. `breadth` with chips: sectors up of total, 52-wk highs, 52-wk lows
+4. `movers` Sectors: best sector's top stocks vs worst sector's
+5. `movers` Nifty 50 movers
+6. `rows` Stocks in focus: most active by value + unusual moves (note = why/what)
+7. `bullets` What drove it (3–5, with source)
+8. `rows` Turnover (neutral)
 
 ### FII/DII + derivatives (20:30)
-```
-🧭 <b>FII/DII &amp; Derivatives | Thu, 11 Dec 2026</b>
-
-<b>Cash market flows (provisional)</b>
-• FII/FPI net ▲₹4,986 cr (buy 19,896 / sell 14,911)
-• DII net ▲₹3,944 cr
-• 5-day trend: FII net … | DII net …
-
-<b>Index futures — long vs short (contracts)</b>
-• FII: 46.6K long / 131.3K short → 26% long (prev 24%), net short 84.7K (▼5.2K)
-• Client: … | Pro: … | DII: …
-
-<b>FII index options (change today)</b>
-• Calls: long ▲… short ▲… | Puts: long ▲… short ▲…
-
-<b>NIFTY options (expiry 16 Dec)</b>
-• Spot 25,640 | PCR 0.86 | Max pain 25,700 | ATM straddle ₹212
-• Highest call OI 26,000 (1.2 cr) | Highest put OI 25,500 (98 L)
-• Most OI added: calls 25,800, puts 25,600
-• India VIX 11.8
-
-<b>SENSEX options (expiry …)</b>
-• Same layout as NIFTY.
-
-<b>What the data shows</b>
-Two or three neutral lines connecting flows, futures positioning and option OI.
-Describe; do not predict.
-```
+1. headline: the single clearest message from flows + positioning (usually neutral)
+2. `rows` Cash market flows: FII net, DII net, 5-session totals
+3. `bars` Index futures long vs short: FII, Client, Pro, DII
+4. `rows` FII index options: calls and puts, net long/short
+5. `stats` NIFTY options: close, PCR, max pain, ATM straddle
+6. `movers` NIFTY OI walls: up = put walls/additions, down = call walls/additions
+7. `stats` SENSEX options: close, PCR, max pain, India VIX
+8. `movers` SENSEX OI walls
+9. `bullets` What the data shows (2–3, descriptive, no forecasts)

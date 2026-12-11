@@ -22,9 +22,13 @@ on:
         required: false
         default: "30"
         type: string
+      report_json:
+        description: "Report JSON (telegram/render.py schema) → image cards"
+        required: false
+        type: string
       message:
-        description: "Telegram-HTML report body"
-        required: true
+        description: "Telegram-HTML text (fallback when report_json is empty)"
+        required: false
         type: string
       dry_run:
         description: "1 = print only"
@@ -49,12 +53,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests
+      - run: pip install requests playwright
+      - name: Fonts
+        run: sudo apt-get install -y -qq fonts-inter fonts-noto-core >/dev/null 2>&1 || true
       - name: Wait and post
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MESSAGE: ${{ inputs.message }}
+          REPORT_JSON: ${{ inputs.report_json }}
           POST_AT: ${{ inputs.post_at }}
           POST_DATE: ${{ inputs.post_date }}
           MAX_LATE_MINUTES: ${{ inputs.max_late_minutes }}
