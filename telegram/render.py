@@ -93,6 +93,26 @@ def k(n: float) -> str:
     return f"{n:,.0f}"
 
 
+def cmp_txt(v) -> str:
+    """CMP shown beside a % change: ₹ plus Indian grouping, 2 decimals."""
+    try:
+        x = float(str(v).replace(",", "").replace("₹", "").strip())
+    except ValueError:
+        return str(v)
+    whole, frac = f"{x:.2f}".split(".")
+    neg = whole.startswith("-")
+    whole = whole.lstrip("-")
+    if len(whole) > 3:
+        head, tail = whole[:-3], whole[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:]); head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        whole = ",".join(parts + [tail])
+    return f'{"-" if neg else ""}₹{whole}.{frac}'
+
+
 # ------------------------------------------------------------------ sections
 def s_stats(sec: dict) -> str:
     tiles = []
@@ -127,8 +147,9 @@ def s_movers(sec: dict) -> str:
     def col(items, tone, head):
         c = TONES[tone]
         rows = "".join(
-            f'<div class="mv"><span>{e(it.get("label",""))}</span>'
-            f'<b style="color:{c["fg"]}">{e(fmt_signed(it.get("value","")))}</b></div>'
+            f'<div class="mv"><span>{e(it.get("label",""))}</span><span class="mvr">'
+            + (f'<span class="cmp">{e(cmp_txt(it["cmp"]))}</span>' if it.get("cmp") not in (None, "") else "")
+            + f'<b style="color:{c["fg"]}">{e(fmt_signed(it.get("value","")))}</b></span></div>'
             for it in items)
         return (f'<div class="mcol" style="background:{c["bg"]};border-color:{c["bd"]}">'
                 f'<div class="mh" style="color:{c["fg"]}">{c["arrow"]} {e(head)}</div>{rows}</div>')
@@ -163,7 +184,9 @@ def s_rows(sec: dict) -> str:
         rows.append(
             f'<div class="row"><div><div class="rl">{e(it.get("label",""))}</div>'
             + (f'<div class="rn">{e(it["note"])}</div>' if it.get("note") else "")
-            + f'</div><div class="rv" style="color:{c["fg"]}">{e(fmt_signed(str(it.get("value",""))))}</div></div>')
+            + f'</div><div class="rv" style="color:{c["fg"]}">'
+            + (f'<span class="cmp">{e(cmp_txt(it["cmp"]))}</span>' if it.get("cmp") not in (None, "") else "")
+            + f'{e(fmt_signed(str(it.get("value",""))))}</div></div>')
     return f'<div class="rows">{"".join(rows)}</div>'
 
 
@@ -222,6 +245,9 @@ body{font-family:'Inter','Noto Sans','DejaVu Sans',sans-serif;background:#EEF1F6
 .rl{font-size:13px;font-weight:600}
 .rn{font-size:11px;color:#64748B;margin-top:1px}
 .rv{font-size:14.5px;font-weight:800;text-align:right;white-space:nowrap}
+.mvr{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.cmp{color:#334155;font-weight:600;font-size:.92em;margin-right:8px}
+.mvr .cmp{margin-right:0}
 .bl{border-left:4px solid;border-radius:8px;padding:8px 10px;font-size:12.8px;line-height:1.45;margin-bottom:6px}
 .bl:last-child{margin-bottom:0}
 .src{font-size:10.5px;color:#64748B;font-weight:700;white-space:nowrap}

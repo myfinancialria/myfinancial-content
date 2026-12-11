@@ -88,7 +88,7 @@ Schema (see the docstring in `telegram/render.py`):
   "sections": [
     {"title": "Scoreboard", "type": "stats", "items": [{"label": "Nifty 50", "value": "25,941.95", "change": "+222.50", "pct": "+0.87%"}]},
     {"title": "Breadth", "type": "breadth", "advances": 1139, "declines": 1437, "extra": [{"label": "52-wk highs", "value": "49"}]},
-    {"title": "Nifty 50 movers", "type": "movers", "up": [{"label": "Axis Bank", "value": "+2.89%"}], "down": [{"label": "Infosys", "value": "-1.63%"}]},
+    {"title": "Nifty 50 movers", "type": "movers", "up": [{"label": "Axis Bank", "cmp": "1284.60", "value": "+2.89%"}], "down": [{"label": "Infosys", "cmp": "1598.15", "value": "-1.63%"}]},
     {"title": "Index futures · long vs short", "type": "bars", "items": [{"label": "FII", "long": 46560, "short": 131263, "note": "net short 84.7K"}]},
     {"title": "NIFTY options · expiry 15 Dec", "type": "rows", "items": [{"label": "PCR (OI)", "value": "1.15", "tone": "neutral"}]},
     {"title": "News that matters", "type": "bullets", "items": [{"text": "...", "source": "Reuters", "tone": "bear"}]}
@@ -96,6 +96,14 @@ Schema (see the docstring in `telegram/render.py`):
   "caption": "1–2 plain sentences for the Telegram caption (max 600 characters)"
 }
 ```
+**CMP rule:** every stock or index that shows a % change must also show its
+current market price. In `movers` and `rows` items for stocks, add `"cmp"` (the
+last traded / closing price as a number string, e.g. "1284.60"); the renderer
+prints it as ₹1,284.60 next to the % change. Take CMP from the same NSE MCP call
+as the % change (cm_get_stock_quote, cm_get_live_gainers/losers, closing bell,
+get_index_movers, get_bulk_quote) so both numbers match. In `stats` tiles the
+`value` is already the level. Omit `cmp` only for non-price rows (sectors, OI walls,
+PCR, flows) — never invent or estimate it.
 `movers` also accepts `up_title` / `down_title` (e.g. "Put OI walls" / "Call OI walls").
 Do not add a disclaimer: the renderer adds the SEBI RA/IA footer to the image and the caption.
 
