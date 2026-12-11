@@ -364,8 +364,16 @@ def main() -> int:
         section(data, errors, "fii_dii_cash", lambda: fii_dii_cash(s))
         section(data, errors, "participant_oi",
                 lambda: participant_oi_with_change(today, hol))
+        # Exchange sources first (NSE for NIFTY, BSE for SENSEX); Fyers only as backup.
+        ch = {}
+        section(ch, errors, "NIFTY 50", lambda: nse_nifty_chain(s))
+        section(ch, errors, "SENSEX", bse_sensex_chain)
+        if fy and (not ch.get("NIFTY 50") or not ch.get("SENSEX")):
+            section(data, errors, "option_chains_fyers", lambda: option_chains(fy))
+            for k, v in (data.pop("option_chains_fyers", None) or {}).items():
+                ch.setdefault(k, v) if ch.get(k) else ch.__setitem__(k, v)
+        data["option_chains"] = ch
         if fy:
-            section(data, errors, "option_chains", lambda: option_chains(fy))
             section(data, errors, "index_quotes_fyers", lambda: index_quotes(fy))
 
     # Fallbacks when Fyers is down or over its daily quota.
@@ -374,20 +382,9 @@ def main() -> int:
         return not any((v or {}).get("lp") for v in q.values())
     if _empty_quotes():
         section(data, errors, "index_quotes_yf", index_quotes_yf)
-    if slot == "fno":
-        ch = data.get("option_chains") or {}
-        if not ch.get("NIFTY 50"):
-            section(data, errors, "nifty_chain_nse", lambda: nse_nifty_chain(s))
-            if data.get("nifty_chain_nse"):
-                ch["NIFTY 50"] = data.pop("nifty_chain_nse")
-        if not ch.get("SENSEX"):
-            section(data, errors, "sensex_chain_bse", bse_sensex_chain)
-            if data.get("sensex_chain_bse"):
-                ch["SENSEX"] = data.pop("sensex_chain_bse")
-        data["option_chains"] = ch
 
     if not fy:
-        for k in ("option_chains", "index_quotes_fyers", "gift_nifty"):
+        for k in ("index_quotes_fyers", "gift_nifty"):
             errors.setdefault(k, "Fyers login unavailable")
     data["errors"] = errors
 
